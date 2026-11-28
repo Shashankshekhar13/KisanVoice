@@ -1,0 +1,92 @@
+{
+  "tomato_bacterial_spot": [
+    {
+      "title": "UC IPM: Tomato Bacterial Spot",
+      "url": "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/"
+    },
+    {
+      "title": "TNAU Agritech Portal: Organic Tomato Disease Management",
+      "url": "https://agritech.tnau.ac.in/org_farm/orgfarm_tomato_diseases.html"
+    }
+  ],
+  "tomato_early_blight": [
+    {
+      "title": "UC IPM: Tomato Early Blight",
+      "url": "https://ipm.ucanr.edu/agriculture/tomato/early-blight/"
+    },
+    {
+      "title": "Cornell Vegetables: Managing Tomato Diseases Successfully",
+      "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/managing-tomato-diseases-successfully/"
+    }
+  ],
+  "tomato_late_blight": [
+    {
+      "title": "UC IPM: Tomato Late Blight",
+      "url": "https://ipm.ucanr.edu/agriculture/tomato/late-blight/"
+    },
+    {
+      "title": "Cornell Vegetables: Managing Tomato Diseases Successfully",
+      "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/managing-tomato-diseases-successfully/"
+    }
+  ],
+  "tomato_leaf_mold": [
+    {
+      "title": "Cornell Vegetables: Tomato Leaf Mold",
+      "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/tomato-leaf-mold/"
+    }
+  ],
+  "tomato_septoria_leaf_spot": [
+    {
+      "title": "Cornell LiveGPath: Tomato Septoria Leaf Spot",
+      "url": "https://blogs.cornell.edu/livegpath/gallery/tomato/tomato-septoria-leaf-spot/"
+    },
+    {
+      "title": "Cornell Vegetables: Managing Tomato Diseases Successfully",
+      "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/managing-tomato-diseases-successfully/"
+    }
+  ],
+  "tomato_spider_mites": [
+    {
+      "title": "UC IPM: Spider Mites",
+      "url": "https://ipm.ucanr.edu/home-and-landscape/spider-mites/"
+    }
+  ],
+  "tomato_target_spot": [
+    {
+      "title": "Cornell Tomato Diagnostic Key: Circular Spots (Target Spot)",
+      "url": "https://www.vegetables.cornell.edu/pest-management/keys-for-identifying-vegetable-diseases/tomato-diagnostic-key/symptoms-on-leaves/circular-spots/"
+    }
+  ],
+  "tomato_yellow_leaf_curl_virus": [
+    {
+      "title": "UC IPM: Tomato Whiteflies (TYLCV Vector)",
+      "url": "https://ipm.ucanr.edu/agriculture/tomato/whiteflies/"
+    }
+  ],
+  "tomato_mosaic_virus": [
+    {
+      "title": "Cornell Tomato Diagnostic Key: Virus Symptoms",
+      "url": "https://www.vegetables.cornell.edu/pest-management/keys-for-identifying-vegetable-diseases/tomato-diagnostic-key/symptoms-on-leaves/virus-symptoms/"
+    }
+  ],
+  "tomato_healthy": [
+    {
+      "title": "TNAU Agritech Portal: Organic Tomato Disease Management",
+      "url": "https://agritech.tnau.ac.in/org_farm/orgfarm_tomato_diseases.html"
+    },
+    {
+      "title": "Cornell Vegetables: Managing Tomato Diseases Successfully",
+      "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/managing-tomato-diseases-successfully/"
+    }
+  ],
+  "general_safety": [
+    {
+      "title": "DPPQS India: Instructions for Safe Use of Pesticides",
+      "url": "https://ppqs.gov.in/divisions/integrated-pest-management/instruction-safe-use-pesticide?language_content_entity=en"
+    },
+    {
+      "title": "mKisan (Ministry of Agriculture & Farmers Welfare): Kisan Call Centre (1800-180-1551)",
+      "url": "https://www.mkisan.gov.in/Home/KCCFeature"
+    }
+  ]
+}

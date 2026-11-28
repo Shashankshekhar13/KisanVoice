@@ -1,0 +1,15 @@
+.env
+venv/
+node_modules/
+frontend/node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+frontend/dist/
+backend/ml/data/raw/*
+backend/ml/data/processed/*
+backend/ml/artifacts/*.pt
+backend/ml/artifacts/*.pth
+backend/data/
+!**/.gitkeep

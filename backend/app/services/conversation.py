@@ -1,0 +1,173 @@
+"""Conversation orchestration: session memory, and routing between chat, vision and knowledge.
+Memory is in-process (lost on restart). SQLite persistence is a later upgrade."""
+import re
+import time
+import uuid
+from collections import OrderedDict
+from dataclasses import dataclass, field
+from functools import lru_cache
+
+from app.services import ai_provider, profiles, vision
+from app.services.agriculture import (
+    HI_SECTION, SUPPORTED_CROPS, detect_crop, expand_query, guidance_for,
+    local_answer, sources_for, unsupported_crop_message,
+)
+from app.services.retrieval import Retriever
+
+MAX_SESSIONS = 500
+MAX_TURNS = 10
+
+TEXT = {
+    "en": {
+        "ask_photo": "To find out exactly which problem it is, please upload a clear close-up photo of one tomato leaf in daylight.",
+        "no_match": "I could not find a clear match in my guidance. Please tell me the crop and what you see on the leaves (spots, colour, curling, insects), and upload a close-up leaf photo.",
+        "uncertain": "I am not sure about this photo. Please send a clearer close-up of a single tomato leaf in daylight. If the problem continues, show the plant to your local agriculture officer.",
+        "assume": "This analysis assumes the photo is a tomato leaf. KisanVoice cannot check that for other crops.",
+    },
+    "hi": {
+        "ask_photo": "सही समस्या जानने के लिए कृपया दिन की रोशनी में टमाटर के एक पत्ते की साफ़, पास से ली गई फोटो भेजें।",
+        "no_match": "मुझे इसका स्पष्ट जवाब नहीं मिला। कृपया फसल का नाम और पत्तों पर क्या दिख रहा है (दाग, रंग, मुड़ना, कीड़े) बताएं, और पत्ते की पास से फोटो भेजें।",
+        "uncertain": "इस फोटो से मैं पक्का नहीं कह सकता। कृपया दिन की रोशनी में टमाटर के एक पत्ते की साफ़, पास से फोटो भेजें। समस्या बनी रहे तो अपने नज़दीकी कृषि अधिकारी को पौधा दिखाएं।",
+        "assume": "यह जाँच मानकर चलती है कि फोटो टमाटर के पत्ते की है। दूसरी फसलों के लिए KisanVoice यह जाँच नहीं कर सकता।",
+    },
+}
+
+
+@dataclass
+class Session:
+    id: str
+    crop: str | None = None
+    language: str = "en"
+    history: list[dict] = field(default_factory=list)
+    last_doc: str | None = None
+    last_status: str | None = None
+    last_vision: str | None = None
+    updated: float = field(default_factory=time.time)
+
+
+_store: "OrderedDict[str, Session]" = OrderedDict()
+
+
+@lru_cache(maxsize=1)
+def get_retriever() -> Retriever:
+    return Retriever()
+
+
+def get_session(session_id: str | None) -> Session:
+    if session_id and session_id in _store:
+        s = _store[session_id]
+        _store.move_to_end(session_id)
+    else:
+        s = Session(id=uuid.uuid4().hex)
+        _store[s.id] = s
+        while len(_store) > MAX_SESSIONS:
+            _store.popitem(last=False)
+    s.updated = time.time()
+    return s
+
+
+def remember(s: Session, role: str, text: str) -> None:
+    s.history.append({"role": role, "text": text})
+    del s.history[:-MAX_TURNS * 2]
+
+
+def _answer_from_hits(hits, retriever: Retriever, language: str):
+    top_doc = hits[0][0].doc_id
+    secs = retriever.sections(top_doc)
+    title = retriever.title(top_doc)
+    if language == "hi" and HI_SECTION in secs:
+        text = f"{title}\n\n{secs[HI_SECTION]}"
+    else:
+        text = title + "\n\n" + "\n\n".join(
+            f"{c.section}: {c.text}" for c, _ in hits[:2] if c.doc_id == top_doc)
+    context = "\n\n".join(f"[{c.title} / {c.section}] {c.text}" for c, _ in hits)
+    return top_doc, text, context
+
+
+def handle_chat(message: str, session_id: str | None, language: str) -> dict:
+    effective_lang = "hi" if re.search(r"[\u0900-\u097F]", message) else language
+    s = get_session(session_id)
+    s.language = effective_lang
+    crop = detect_crop(message)
+    if crop:
+        s.crop = crop
+    remember(s, "user", message)
+    retriever = get_retriever()
+    base = {"session_id": s.id, "language": effective_lang, "detected_crop": s.crop,
+            "sources": [], "fallback_reason": None}
+
+    if s.crop and s.crop not in SUPPORTED_CROPS:
+        reply = unsupported_crop_message(s.crop, effective_lang)
+        remember(s, "assistant", reply)
+        return {**base, "reply": reply, "source": "local", "needs_photo": False}
+
+    hits = []
+    q = expand_query(message)
+    if s.last_status == "confident" and s.last_doc:
+        hits = retriever.search(q, 3, doc_id=s.last_doc)  # follow-up about the diagnosed problem
+    if not hits:
+        hits = retriever.search(q, 3)
+    if not hits:
+        reply = TEXT[effective_lang]["no_match"]
+        remember(s, "assistant", reply)
+        return {**base, "reply": reply, "source": "local", "needs_photo": s.last_doc is None}
+
+    top_doc, local_text, context = _answer_from_hits(hits, retriever, effective_lang)
+    out = ai_provider.generate(message, context, effective_lang, local_text, vision=s.last_vision)
+    needs_photo = s.last_doc is None
+    reply = out["text"] + (("\n\n" + TEXT[effective_lang]["ask_photo"]) if needs_photo else "")
+    remember(s, "assistant", reply)
+    return {**base, "reply": reply, "source": out["source"], "fallback_reason": out["fallback_reason"],
+            "needs_photo": needs_photo, "sources": sources_for(top_doc)}
+
+
+def handle_analysis(image, session_id: str | None, language: str, profile_id: str | None = None) -> dict:
+    s = get_session(session_id)
+    s.language = language
+
+    if s.crop and s.crop not in SUPPORTED_CROPS:
+        reply = unsupported_crop_message(s.crop, language)
+        remember(s, "assistant", reply)
+        scan_id = profiles.record_scan(profile_id, s.id, "unsupported_crop")
+        return {"session_id": s.id, "scan_id": scan_id, "status": "unsupported_crop", "reply": reply, "source": "local"}
+
+    result = vision.analyze(image)  # may raise FileNotFoundError if the checkpoint is missing
+    assumption = None if s.crop == "tomato" else TEXT[language]["assume"]
+    base = {"session_id": s.id, "top_predictions": result["top_predictions"],
+            "assumption": assumption, "gradcam_png_base64": result.get("gradcam_png_base64")}
+
+    if result["status"] != "confident":
+        s.last_doc, s.last_status, s.last_vision = None, "uncertain", None
+        reply = TEXT[language]["uncertain"]
+        remember(s, "assistant", reply)
+        top0 = result["top_predictions"][0] if result["top_predictions"] else None
+        scan_id = profiles.record_scan(
+            profile_id, s.id, "uncertain",
+            confidence=top0["confidence"] if top0 else None,
+        )
+        return {**base, "scan_id": scan_id, "status": "uncertain", "reply": reply, "source": "local"}
+
+    top = result["top_predictions"][0]
+    retriever = get_retriever()
+    g = guidance_for(top["label"], retriever)
+    if not g:
+        reply = TEXT[language]["no_match"]
+        scan_id = profiles.record_scan(
+            profile_id, s.id, "confident",
+            disease=top["disease"], label=top["label"], confidence=top["confidence"],
+        )
+        return {**base, "scan_id": scan_id, "status": "confident", "reply": reply, "source": "local"}
+
+    local = local_answer(g, language)
+    context = "\n\n".join(f"{h}: {t}" for h, t in g["sections"].items() if h != HI_SECTION)
+    note = f"{top['disease']} ({top['confidence']:.0%})"
+    out = ai_provider.generate("What is wrong with my tomato leaf and what should I do?",
+                               context, language, local, vision=note)
+    s.last_doc, s.last_status, s.last_vision = g["doc_id"], "confident", note
+    remember(s, "assistant", out["text"])
+    scan_id = profiles.record_scan(
+        profile_id, s.id, "confident",
+        disease=top["disease"], label=top["label"], confidence=top["confidence"],
+    )
+    return {**base, "scan_id": scan_id, "status": "confident", "reply": out["text"], "source": out["source"],
+            "fallback_reason": out["fallback_reason"], "sources": g["sources"]}

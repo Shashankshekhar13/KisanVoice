@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-multipart
+pillow
+numpy
+pytest
+httpx
+torch
+torchvision
+scikit-learn
+matplotlib
+tqdm

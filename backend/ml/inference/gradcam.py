@@ -1,0 +1,40 @@
+"""Grad-CAM for torchvision EfficientNet-B0 (target layer: last feature block)."""
+import numpy as np
+import torch
+import torch.nn.functional as F
+from matplotlib import colormaps
+from PIL import Image
+
+
+class GradCAM:
+    def __init__(self, model, target_layer):
+        self.model = model
+        self.acts = None
+        target_layer.register_forward_hook(self._save)
+
+    def _save(self, module, inputs, output):
+        self.acts = output
+
+    def heatmap(self, x: torch.Tensor, class_idx: int | None = None):
+        """x: (1,3,H,W). Returns (heatmap HxW in [0,1], class_idx, probs)."""
+        self.model.eval()
+        self.model.zero_grad()
+        logits = self.model(x)
+        probs = torch.softmax(logits, dim=1)[0].detach().cpu()
+        if class_idx is None:
+            class_idx = int(logits.argmax(1))
+        grads = torch.autograd.grad(logits[0, class_idx], self.acts)[0]
+        weights = grads.mean(dim=(2, 3), keepdim=True)
+        cam = F.relu((weights * self.acts).sum(dim=1, keepdim=True))
+        cam = F.interpolate(cam, size=x.shape[-2:], mode="bilinear", align_corners=False)[0, 0]
+        cam = cam - cam.min()
+        cam = cam / (cam.max() + 1e-8)
+        return cam.detach().cpu().numpy(), class_idx, probs
+
+
+def overlay(image: Image.Image, cam: np.ndarray, alpha: float = 0.45) -> Image.Image:
+    """Blend a heatmap on top of the (already resized) RGB image."""
+    img = np.asarray(image.convert("RGB").resize(cam.shape[::-1]), dtype=np.float32) / 255.0
+    heat = colormaps["jet"](cam)[..., :3].astype(np.float32)
+    blended = (1 - alpha) * img + alpha * heat
+    return Image.fromarray((np.clip(blended, 0, 1) * 255).astype(np.uint8))
