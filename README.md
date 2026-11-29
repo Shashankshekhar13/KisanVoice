@@ -1,24 +1,60 @@
+<div align="center">
+
 # KisanVoice
 
 **Bilingual (Hindi & English) Voice and Leaf-Vision Crop Advisor**
 
-KisanVoice helps farmers and agricultural extension workers screen crop leaf issues through voice, text, and leaf photographs. It pairs an EfficientNet-B0 leaf classifier and Grad-CAM visual explanations with a structured bilingual knowledge base and 4-day local weather awareness.
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+
+KisanVoice helps farmers and agricultural extension workers screen crop leaf issues through voice, text, and leaf photographs. It pairs an **EfficientNet-B0** leaf classifier and **Grad-CAM** visual explanations with a structured bilingual knowledge base and **4-day local weather awareness**.
+
+</div>
 
 ---
 
-## Features
+## Screenshots
+
+### Landing Page
+![KisanVoice Landing Hero](docs/screenshots/hero-landing.jpg)
+
+### Built for Farmers, FPOs & KVKs
+![KisanVoice Who It's For](docs/screenshots/who-its-for.jpg)
+
+### Voice & Leaf Assistant (with Auto-Detect Crop)
+![KisanVoice Assistant UI](docs/screenshots/assistant-ui.jpg)
+
+---
+
+## Key Features
 
 - **Bilingual Voice & Text Assistant**
   - Supports **English**, **Hindi (Devanagari)**, and **Hinglish** symptom queries.
-  - Browser-based voice input and spoken replies (Web Speech API).
+  - Browser-based voice input and spoken replies via the Web Speech API.
   - Works out of the box using the local knowledge base (`knowledge_base/`), with optional LLM phrasing via Gemini or Groq when configured.
 - **Multi-Crop Leaf Screening + Grad-CAM**
   - Screens **9 crops across 33 leaf conditions** with **Auto-detect** or manual crop selection.
   - Applies confidence (`0.60`), top-2 margin (`0.15`), and cross-crop mismatch checks to avoid misleading predictions on unclear or unsupported photos.
-  - Generates **Grad-CAM heatmaps** highlighting the leaf region driving the prediction.
+  - Generates **Grad-CAM heatmaps** highlighting the exact leaf region driving the prediction.
 - **Standalone Weather & Scan History**
   - Dedicated Weather page powered by **Open-Meteo** geocoding and 4-day forecasts.
   - Highlights weather-related crop risks (wet/humid fungal risk or hot/dry stress) and stores local scan history by place profile (without storing uploaded photos).
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | ![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) |
+| **Backend** | ![Python](https://img.shields.io/badge/Python_3.11-3776AB?style=flat-square&logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) ![Pydantic](https://img.shields.io/badge/Pydantic-E92063?style=flat-square&logo=pydantic&logoColor=white) ![Uvicorn](https://img.shields.io/badge/Uvicorn-499848?style=flat-square) |
+| **ML & Vision** | ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white) ![torchvision](https://img.shields.io/badge/EfficientNet--B0-EE4C2C?style=flat-square) ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white) ![Pillow](https://img.shields.io/badge/Pillow-3776AB?style=flat-square) |
+| **Weather & Testing** | ![Open-Meteo](https://img.shields.io/badge/Open--Meteo_API-F59E0B?style=flat-square) ![pytest](https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=flat-square&logo=eslint&logoColor=white) |
 
 ---
 
@@ -37,15 +73,6 @@ KisanVoice helps farmers and agricultural extension workers screen crop leaf iss
 | **Strawberry** | स्ट्रॉबेरी | 2 |
 
 > Single-class / healthy-only PlantVillage crops (Blueberry, Orange, Raspberry, Soybean, Squash) are intentionally held back until multi-class disease data is available.
-
----
-
-## Tech Stack
-
-- **Backend**: Python 3.11, FastAPI, Pydantic, PyTorch, torchvision (EfficientNet-B0), NumPy, Pillow, httpx
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4
-- **Weather & Geocoding**: Open-Meteo API
-- **Testing**: pytest, TypeScript (`tsc -b`), ESLint
 
 ---
 
@@ -69,7 +96,7 @@ KisanVoice/
 │       ├── pages/            # Home, Assistant, and Weather pages
 │       └── services/         # API client and browser TTS helpers
 ├── knowledge_base/           # Structured disease guidance (EN + HI) & source metadata
-├── docs/                     # DATA_SOURCES.md and ML_PIPELINE.md
+├── docs/                     # DATA_SOURCES.md, ML_PIPELINE.md, and screenshots
 ├── tests/                    # Backend API, vision, knowledge, profile, and weather tests
 ├── .env.example
 └── README.md
