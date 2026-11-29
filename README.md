@@ -116,7 +116,21 @@ KisanVoice/
 
 ## Getting Started
 
-### 1. Environment (Optional)
+### Quick Start with Docker (Recommended)
+
+Start the full app (frontend + backend) on `http://localhost:3000` with one command—no `.env` file or API keys required:
+
+```bash
+docker compose up --build
+```
+
+Then open **`http://localhost:3000`** in your browser.
+
+---
+
+### Local Development Setup
+
+#### 1. Environment (Optional)
 
 KisanVoice runs completely on the local knowledge base without any external LLM keys. To enable optional LLM response phrasing, copy `.env.example` to `.env` and fill in your provider details:
 
