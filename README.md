@@ -12,9 +12,19 @@
 [![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-KisanVoice helps farmers and agricultural extension workers screen crop leaf issues through voice, text, and leaf photographs. It pairs an **EfficientNet-B0** leaf classifier and **Grad-CAM** visual explanations with a structured bilingual knowledge base and **4-day local weather awareness**.
+KisanVoice lets you speak in Hindi or English, let the model auto-detect your crop (or pick it yourself), send a leaf photo, and get the most likely problem with a Grad-CAM heatmap, simple next steps, and 4-day local weather awareness.
 
 </div>
+
+---
+
+## The Problem
+
+Many farmers cannot easily describe a crop problem in writing, and the nearest agriculture expert can be far away. Waiting or guessing can mean lost yield or unnecessary spraying.
+
+## Our Solution
+
+KisanVoice lets a farmer speak in their own language (Hindi, Hinglish, or English), keep crop detection on **Auto** (or select a crop manually), and send a leaf photo. An **EfficientNet-B0** model suggests the most likely problems, a **Grad-CAM** heatmap shows where it looked, and practical guidance from linked university extension sources is read aloud in Hindi or English—alongside a dedicated **4-day local weather & scan history** page. It works with **no API keys**, and says **"Not sure"** instead of guessing when a photo is unclear.
 
 ---
 
