@@ -19,6 +19,32 @@ function badge(source: string, fallback: string | null, lang: Lang): string {
   return `AI (${source.replace("llm:", "")})`;
 }
 
+function spokenSummary(text: string, isPhoto: boolean, needsPhoto = false): string {
+  const blocks = text.split(/\n\n+/).map((b) => b.trim()).filter(Boolean);
+  if (blocks.length === 0) return text;
+  if (isPhoto) {
+    const actionBlock = blocks.find((b) =>
+      /^(What to do now|अभी क्या करें)\s*:/i.test(b),
+    );
+    if (actionBlock) {
+      const firstLine = actionBlock
+        .replace(/^(What to do now|अभी क्या करें)\s*:\s*/i, "")
+        .split(/\n/)
+        .map((l) => l.replace(/^[-•]\s*/, "").trim())
+        .find(Boolean);
+      const title = blocks[0].split("\n")[0];
+      return firstLine ? `${title}. ${firstLine}` : title;
+    }
+    return text;
+  }
+  if (needsPhoto && blocks.length > 1) {
+    const title = blocks[0].split("\n")[0];
+    const photoPrompt = blocks[blocks.length - 1];
+    return `${title}. ${photoPrompt}`;
+  }
+  return text;
+}
+
 const SAMPLE_PROMPTS: Record<Lang, string[]> = {
   en: ["Brown spots on tomato leaves", "Leaves curling upward", "White powder on leaf"],
   hi: ["टमाटर पर भूरे दाग", "पत्ते ऊपर मुड़ रहे हैं", "पत्ते पर सफेद पाउडर"],
@@ -46,6 +72,7 @@ export default function VoiceAssistant({
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [showTips, setShowTips] = useState(true);
   const [selectedCrop, setSelectedCrop] = useState<string | null>(null);
+  const [lastHeard, setLastHeard] = useState<{ text: string; crop: string | null } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [, setVoicesTick] = useState(0);
 
@@ -53,6 +80,7 @@ export default function VoiceAssistant({
   const [weather, setWeather] = useState<WeatherData | null>(null);
 
   const sr = useSpeechRecognition(lang);
+  const wasListeningRef = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
   const busy = busyMode !== null;
 
@@ -74,12 +102,32 @@ export default function VoiceAssistant({
   }, [sr.transcript]);
 
   useEffect(() => {
+    if (sr.listening) {
+      wasListeningRef.current = true;
+      return;
+    }
+    if (wasListeningRef.current) {
+      wasListeningRef.current = false;
+      const spoken = sr.transcript.trim();
+      if (spoken && !busy) {
+        void submitText(spoken, true, true);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sr.listening]);
+
+  useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, analysis, busyMode]);
 
-  function addAssistant(text: string, source: string, fallback: string | null) {
+  function addAssistant(
+    text: string,
+    source: string,
+    fallback: string | null,
+    speechText?: string,
+  ) {
     setMessages((m) => [...m, { role: "assistant", text, badge: badge(source, fallback, lang) }]);
-    if (autoSpeak) speak(text, lang);
+    if (autoSpeak) speak(speechText ?? text, lang);
   }
 
   function fail(e: unknown, retryFn: () => void) {
@@ -92,7 +140,7 @@ export default function VoiceAssistant({
     setLastAction(() => retryFn);
   }
 
-  async function submitText(raw: string, appendUser = true) {
+  async function submitText(raw: string, appendUser = true, fromVoice = false) {
     const text = raw.trim();
     if (!text || busy) return;
     setInput("");
@@ -104,13 +152,25 @@ export default function VoiceAssistant({
     try {
       const r = await sendChat(text, sessionId, lang);
       setSessionId(r.session_id);
+      let resolvedCrop = selectedCrop;
       if (r.detected_crop) {
         const isKnown = SUPPORTED_CROPS.some((c) => c.id === r.detected_crop);
-        setSelectedCrop(isKnown ? r.detected_crop : "other");
+        resolvedCrop = isKnown ? r.detected_crop : "other";
+        setSelectedCrop(resolvedCrop);
       }
-      addAssistant(r.reply, r.source, r.fallback_reason);
+      if (fromVoice) {
+        setLastHeard({ text, crop: resolvedCrop });
+      } else {
+        setLastHeard(null);
+      }
+      addAssistant(
+        r.reply,
+        r.source,
+        r.fallback_reason,
+        spokenSummary(r.reply, false, r.needs_photo),
+      );
     } catch (e) {
-      fail(e, () => void submitText(text, false));
+      fail(e, () => void submitText(text, false, fromVoice));
     } finally {
       setBusyMode(null);
     }
@@ -136,7 +196,7 @@ export default function VoiceAssistant({
       const r = await analyzeCrop(file, sessionId, lang, profile?.id ?? null, selectedCrop);
       setSessionId(r.session_id);
       setAnalysis(r);
-      addAssistant(r.reply, r.source, r.fallback_reason);
+      addAssistant(r.reply, r.source, r.fallback_reason, spokenSummary(r.reply, true));
     } catch (e) {
       fail(e, () => void onFile(file, false));
     } finally {
@@ -148,6 +208,7 @@ export default function VoiceAssistant({
     stopSpeaking();
     setSessionId(null);
     setSelectedCrop(null);
+    setLastHeard(null);
     setMessages([]);
     setAnalysis(null);
     if (preview) URL.revokeObjectURL(preview);
@@ -374,6 +435,36 @@ export default function VoiceAssistant({
       <footer className="shrink-0 border-t border-[#E4DFD4] bg-[#F9F7F2]/95 px-4 py-3 backdrop-blur-md">
         <div className="mx-auto max-w-3xl space-y-2">
           {sr.error && <p className="text-xs font-medium text-red-700">Mic: {sr.error}</p>}
+          {lastHeard && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFDAD0] bg-white px-3 py-1.5 text-xs text-[#3F4E45]">
+              <span className="truncate">
+                <strong className="text-[#112218]">
+                  {lang === "hi" ? "सुना गया:" : "Heard:"}
+                </strong>{" "}
+                “{lastHeard.text}”
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInput(lastHeard.text);
+                    setLastHeard(null);
+                  }}
+                  className="cursor-pointer font-semibold text-[#1B4332] underline hover:text-[#2D6A4F]"
+                >
+                  {lang === "hi" ? "सुधारें" : "Edit"}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Dismiss"
+                  onClick={() => setLastHeard(null)}
+                  className="cursor-pointer text-[#6B7A70] hover:text-[#112218]"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#D4CEC0] bg-white p-2 shadow-sm">
             <VoiceButton
               lang={lang}

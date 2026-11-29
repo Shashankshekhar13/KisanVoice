@@ -19,19 +19,33 @@ MAX_TURNS = 10
 
 TEXT = {
     "en": {
-        "ask_photo": "To find out exactly which problem it is, please upload a clear close-up photo of one leaf in daylight.",
+        "ask_photo": "To find out exactly which problem it is, please take a clear close-up photo of one affected leaf in daylight.",
+        "ask_photo_crop": "You mentioned {crop}. Please take a clear close-up photo of one affected leaf in daylight.",
         "no_match": "I could not find a clear match in my guidance. Please tell me the crop and what you see on the leaves (spots, colour, curling, insects), and upload a close-up leaf photo.",
-        "uncertain": "I am not sure about this photo. Please send a clearer close-up of a single leaf in daylight. If the problem continues, show the plant to your local agriculture officer.",
+        "uncertain": "I am not sure about this photo. Hold your phone steady in bright daylight, fill the frame with one leaf, and avoid shadows or hands.",
         "ask_crop": "Please tell me or select which crop this leaf is from before I check the photo.",
         "assume": "This check assumes the photo is a leaf from the selected crop.",
     },
     "hi": {
-        "ask_photo": "सही समस्या जानने के लिए कृपया दिन की रोशनी में एक पत्ते की साफ़, पास से ली गई फोटो भेजें।",
+        "ask_photo": "सही समस्या जानने के लिए कृपया दिन की रोशनी में एक प्रभावित पत्ते की साफ़, पास से फोटो लें।",
+        "ask_photo_crop": "आपने {crop} बताया है। एक प्रभावित पत्ते की साफ़ फोटो लें।",
         "no_match": "मुझे इसका स्पष्ट जवाब नहीं मिला। कृपया फसल का नाम और पत्तों पर क्या दिख रहा है (दाग, रंग, मुड़ना, कीड़े) बताएं, और पत्ते की पास से फोटो भेजें।",
-        "uncertain": "इस फोटो से मैं पक्का नहीं कह सकता। कृपया दिन की रोशनी में एक पत्ते की साफ़, पास से फोटो भेजें। समस्या बनी रहे तो अपने नज़दीकी कृषि अधिकारी को पौधा दिखाएं।",
+        "uncertain": "फोटो साफ़ नहीं है या पत्ता स्पष्ट नहीं दिख रहा। दिन की रोशनी में फोन स्थिर रखकर एक पत्ते की पास से साफ़ फोटो लें, और छाया या हाथ से बचें।",
         "ask_crop": "कृपया फोटो की जाँच से पहले बताएं या चुनें कि यह किस फसल का पत्ता है।",
         "assume": "यह जाँच चुनी गई फसल के पत्ते के आधार पर की गई है।",
     },
+}
+
+CROP_LABELS_HI = {
+    "tomato": "टमाटर",
+    "potato": "आलू",
+    "maize": "मक्का",
+    "apple": "सेब",
+    "grape": "अंगूर",
+    "pepper": "शिमला मिर्च",
+    "peach": "आड़ू",
+    "cherry": "चेरी",
+    "strawberry": "स्ट्रॉबेरी",
 }
 
 
@@ -117,7 +131,14 @@ def handle_chat(message: str, session_id: str | None, language: str) -> dict:
     top_doc, local_text, context = _answer_from_hits(hits, retriever, effective_lang)
     out = ai_provider.generate(message, context, effective_lang, local_text, vision=s.last_vision)
     needs_photo = s.last_doc is None
-    reply = out["text"] + (("\n\n" + TEXT[effective_lang]["ask_photo"]) if needs_photo else "")
+    if needs_photo and s.crop:
+        crop_name = CROP_LABELS_HI.get(s.crop, s.crop) if effective_lang == "hi" else s.crop.title()
+        photo_prompt = TEXT[effective_lang]["ask_photo_crop"].format(crop=crop_name)
+    elif needs_photo:
+        photo_prompt = TEXT[effective_lang]["ask_photo"]
+    else:
+        photo_prompt = ""
+    reply = out["text"] + (("\n\n" + photo_prompt) if photo_prompt else "")
     remember(s, "assistant", reply)
     return {**base, "reply": reply, "source": out["source"], "fallback_reason": out["fallback_reason"],
             "needs_photo": needs_photo, "sources": sources_for(top_doc)}
