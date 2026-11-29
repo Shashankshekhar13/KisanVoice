@@ -11,7 +11,7 @@ interface Props {
 export default function VoiceButton({ lang, supported, listening, onStart, onStop }: Props) {
   if (!supported) {
     return (
-      <span className="hidden sm:inline-block px-2 text-xs text-white/70">
+      <span className="hidden sm:inline-block px-2 text-xs text-[#4F5D54]">
         {lang === "hi" ? "माइक के लिए Chrome/Edge" : "Mic needs Chrome/Edge"}
       </span>
     );
@@ -30,10 +30,10 @@ export default function VoiceButton({ lang, supported, listening, onStart, onSto
       onClick={listening ? onStop : onStart}
       aria-label={listening ? "Stop listening" : label}
       title={label}
-      className={`inline-flex h-14 min-w-[56px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-emerald-400 ${
+      className={`inline-flex h-14 min-w-[56px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-all ${
         listening
-          ? "mic-listening bg-red-600 text-white shadow-[0_0_20px_rgba(239,68,68,0.45)]"
-          : "bg-gradient-to-r from-[#2D6A4F] to-[#10B981] text-white shadow-[0_0_16px_rgba(16,185,129,0.25)] hover:shadow-[0_0_24px_rgba(16,185,129,0.4)]"
+          ? "mic-listening bg-[#DC2626] text-white"
+          : "bg-[#1B4332] text-white shadow-sm hover:bg-[#2D6A4F]"
       }`}
     >
       {listening ? (

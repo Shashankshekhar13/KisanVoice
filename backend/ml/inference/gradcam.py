@@ -10,19 +10,28 @@ class GradCAM:
     def __init__(self, model, target_layer):
         self.model = model
         self.acts = None
+        self.last_unmasked_probs = None
         target_layer.register_forward_hook(self._save)
 
     def _save(self, module, inputs, output):
         self.acts = output
 
-    def heatmap(self, x: torch.Tensor, class_idx: int | None = None):
+    def heatmap(self, x: torch.Tensor, class_idx: int | None = None, allowed: list[int] | None = None):
         """x: (1,3,H,W). Returns (heatmap HxW in [0,1], class_idx, probs)."""
         self.model.eval()
         self.model.zero_grad()
         logits = self.model(x)
-        probs = torch.softmax(logits, dim=1)[0].detach().cpu()
-        if class_idx is None:
-            class_idx = int(logits.argmax(1))
+        self.last_unmasked_probs = torch.softmax(logits, dim=1)[0].detach().cpu()
+        if allowed:
+            masked = torch.full_like(logits, float("-inf"))
+            masked[0, allowed] = logits[0, allowed]
+            probs = torch.softmax(masked, dim=1)[0].detach().cpu()
+            if class_idx is None:
+                class_idx = int(masked.argmax(1))
+        else:
+            probs = self.last_unmasked_probs
+            if class_idx is None:
+                class_idx = int(logits.argmax(1))
         grads = torch.autograd.grad(logits[0, class_idx], self.acts)[0]
         weights = grads.mean(dim=(2, 3), keepdim=True)
         cam = F.relu((weights * self.acts).sum(dim=1, keepdim=True))

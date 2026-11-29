@@ -1,121 +1,159 @@
+import { SUPPORTED_CROPS, TOTAL_CLASSES } from "../data/crops";
 import LanguageSelector from "../components/LanguageSelector";
 import type { Lang } from "../types";
 
-const TOMATO_CLASSES: { en: string; hi: string }[] = [
-  { en: "Bacterial spot", hi: "जीवाणु धब्बा (बैक्टीरियल स्पॉट)" },
-  { en: "Early blight", hi: "अगेती झुलसा" },
-  { en: "Late blight", hi: "पछेती झुलसा" },
-  { en: "Leaf mold", hi: "पत्ती का फफूंद (लीफ मोल्ड)" },
-  { en: "Septoria leaf spot", hi: "सेप्टोरिया पत्ती धब्बा" },
-  { en: "Two-spotted spider mite", hi: "दो-धब्बेदार मकड़ी घुन (स्पाइडर माइट)" },
-  { en: "Target spot", hi: "टारगेट स्पॉट" },
-  { en: "Yellow leaf curl virus", hi: "पीला पत्ता मरोड़ विषाणु" },
-  { en: "Tomato mosaic virus", hi: "टमाटर मोज़ेक विषाणु" },
-  { en: "Healthy leaf", hi: "स्वस्थ पत्ता" },
-];
+const CROP_COUNT = SUPPORTED_CROPS.length;
 
 const COPY = {
   en: {
-    navFeatures: "Features",
-    navLimits: "Limits",
-    navCoverage: "Coverage",
-    helplineLabel: "Kisan Helpline",
-    launch: "Open Assistant",
-    badge: "Tomato Leaf Check · Voice + Photo",
-    titleA: "Check your tomato leaf.",
-    titleB: "In your voice.",
+    navWorkflow: "How it works",
+    navAudience: "Who it's for",
+    navCoverage: "Crops",
+    launch: "Open Assistant →",
+    badge: "Farming Made Simpler · Hindi & English",
+    titleA: "A crop advisor in",
+    titleB: "every farmer's voice",
     subtitle:
-      "Speak in Hindi or English, send a photo of a tomato leaf, and get the likely problem, a heatmap of what the model looked at, and simple next steps. Works with a built-in knowledge base, no API key needed.",
-    ctaPrimary: "Check a Leaf",
-    ctaSecondary: "See Limits",
-    stat1Val: "10",
-    stat1Label: "Tomato classes",
-    stat2Val: "EN + हिन्दी",
-    stat2Label: "Voice and text",
-    stat3Val: "0",
-    stat3Label: "API keys needed",
-    stat4Val: "Top 3",
-    stat4Label: "Possible problems shown",
-    showcaseTag: "SAMPLE RESULT",
-    sampleNotice: "Sample, not a real measurement",
-    exampleChip: "Example",
-    detectedLabel: "LIKELY PROBLEM",
-    detectedDisease: "Early Blight",
-    pred1: "Early blight",
-    pred2: "Target spot",
-    voiceTag: "VOICE · हिन्दी",
-    voiceSample: "संक्रमित निचले पत्ते हटा दें और जड़ के पास सिंचाई करें।",
-    f1Title: "Bilingual Voice & Hinglish",
-    f1Desc: "Speak or type in Hindi, Hinglish, or English, and hear guidance read aloud.",
-    f2Title: "Heatmap Visual Aid",
-    f2Desc: "Grad-CAM highlights the leaf regions the vision model focused on.",
-    f3Title: "Extension-Sourced Steps",
-    f3Desc: "Practical guidance inspired by UC IPM, Cornell & TNAU—no brand names or dosages.",
-    f4Title: "Built-in Knowledge Base",
-    f4Desc: "Runs locally with a built-in knowledge base and vision model—no API key required.",
-    limitsTitle: "Know the Limits",
-    limits: [
-      "Tomato leaves only: checks 10 tomato leaf classes and does not support other crops yet.",
-      "Trained on lab-style PlantVillage photos, so real farm photos with varied lighting or backgrounds can be less accurate.",
-      "Not a replacement for a local agriculture officer or Krishi Vigyan Kendra (KVK).",
-      "Voice input in Chrome uses an online speech service, so it needs an internet connection.",
+      "KisanVoice gives farmers clear leaf-check guidance by voice and photo in Hindi, Hinglish, or English—with Grad-CAM focus maps and 4-day local weather awareness.",
+    ctaPrimary: "Check your crop, free →",
+    ctaSecondary: "See supported crops →",
+    stat1Val: `${CROP_COUNT}`,
+    stat1Label: "Supported crops",
+    stat2Val: `${TOTAL_CLASSES}`,
+    stat2Label: "Leaf conditions",
+    stat3Val: "EN + हिन्दी",
+    stat3Label: "Voice & text",
+    stat4Val: "4-Day",
+    stat4Label: "Weather risk",
+    audienceEyebrow: "WHO IT'S FOR",
+    audienceTitle: "Built for everyone who grows our food",
+    audiences: [
+      {
+        img: "/hero-farm.jpg",
+        alt: "Farmer inspecting a crop leaf with a smartphone",
+        tag: "FARMERS",
+        title: "Free advice, any time",
+        desc: "Speak naturally in Hindi, Hinglish, or English and snap a leaf photo to hear simple, practical next steps.",
+      },
+      {
+        img: "/card-kvk.jpg",
+        alt: "Farmers and extension worker inspecting crops together",
+        tag: "FPOs AND KVKs",
+        title: "Consistent field screening",
+        desc: `Screen ${CROP_COUNT} crops (${TOTAL_CLASSES} leaf classes) with explainable Grad-CAM heatmaps and saved scan history.`,
+      },
+      {
+        img: "/card-weather.jpg",
+        alt: "Fresh green tomato leaves with morning dew",
+        tag: "WEATHER-AWARE CARE",
+        title: "Know risks before they spread",
+        desc: "4-day local weather alerts highlight wet, humid or hot, dry days alongside extension-sourced guidance.",
+      },
     ],
-    coverageTitle: "Supported Tomato Leaf Classes (10)",
-    coverageMore: "More crops: coming later.",
-    bannerTitle: "Ready to check your tomato leaf?",
-    bannerBtn: "Open Assistant",
-    footerNote: "Always confirm with your local agriculture officer or KVK before spraying.",
+    howEyebrow: "HOW IT WORKS",
+    howTitle: "Three simple steps in the field",
+    steps: [
+      {
+        step: "01",
+        title: "Speak or Type",
+        desc: "Describe spots, curling, or yellowing in Hindi, Hinglish, or English.",
+      },
+      {
+        step: "02",
+        title: "Auto-Detect or Pick Crop",
+        desc: "Leave on Auto-detect or pick your crop, then upload a clear daylight photo of one leaf.",
+      },
+      {
+        step: "03",
+        title: "Act with Clarity",
+        desc: "Review the Grad-CAM focus area, listen to next steps, and check weather tips.",
+      },
+    ],
+    coverageEyebrow: "CROP COVERAGE",
+    coverageTitle: `${CROP_COUNT} crops ready today`,
+    coverageSub: `${TOTAL_CLASSES} leaf conditions covered with bilingual guidance.`,
+    coverageMore: "Expanding soon: Rice, Wheat, Cotton & more",
+    classesWord: "classes",
+    bannerTitle: "Ready to check your crop?",
+    bannerSub: "Always confirm with your local agriculture officer or KVK before spraying.",
+    bannerBtn: "Open KisanVoice →",
+    helplineLabel: "Kisan Helpline",
+    footerNote: "KisanVoice · Bilingual Voice + Leaf Vision Assistant",
   },
   hi: {
-    navFeatures: "विशेषताएं",
-    navLimits: "सीमाएं",
-    navCoverage: "कवरेज",
-    helplineLabel: "किसान हेल्पलाइन",
-    launch: "सहायक खोलें",
-    badge: "टमाटर पत्ती जांच · आवाज़ + फोटो",
-    titleA: "टमाटर के पत्ते की जांच।",
-    titleB: "आपकी भाषा में।",
+    navWorkflow: "कैसे काम करता है",
+    navAudience: "किसके लिए",
+    navCoverage: "फसलें",
+    launch: "सहायक खोलें →",
+    badge: "खेती को बनाएं आसान · हिंदी और अंग्रेज़ी",
+    titleA: "हर किसान की आवाज़ में",
+    titleB: "फसल सलाहकार",
     subtitle:
-      "हिंदी या अंग्रेज़ी में बोलें, टमाटर के पत्ते की फोटो भेजें, और संभावित समस्या, मॉडल द्वारा देखे गए हिस्से का हीटमैप और सरल अगले कदम जानें। बिना किसी API कुंजी के भी काम करता है।",
-    ctaPrimary: "पत्ते की जांच करें",
-    ctaSecondary: "सीमाएं देखें",
-    stat1Val: "10",
-    stat1Label: "टमाटर वर्ग",
-    stat2Val: "EN + हिन्दी",
-    stat2Label: "आवाज़ और टेक्स्ट",
-    stat3Val: "0",
-    stat3Label: "API कुंजी ज़रूरत",
-    stat4Val: "Top 3",
-    stat4Label: "संभावित समस्याएं",
-    showcaseTag: "नमूना परिणाम",
-    sampleNotice: "नमूना, वास्तविक माप नहीं",
-    exampleChip: "उदाहरण",
-    detectedLabel: "संभावित समस्या",
-    detectedDisease: "अगेती झुलसा",
-    pred1: "अगेती झुलसा",
-    pred2: "टारगेट स्पॉट",
-    voiceTag: "आवाज़ · हिन्दी",
-    voiceSample: "संक्रमित निचले पत्ते हटा दें और जड़ के पास सिंचाई करें।",
-    f1Title: "हिंदी, हिंग्लिश और अंग्रेज़ी",
-    f1Desc: "अपनी भाषा में बोलें या लिखें और सलाह को आवाज़ में सुनें।",
-    f2Title: "हीटमैप दृश्य सहायता",
-    f2Desc: "Grad-CAM दिखाता है कि मॉडल ने पत्ते के किस हिस्से पर ध्यान दिया।",
-    f3Title: "विश्वसनीय कृषि सलाह",
-    f3Desc: "UC IPM, Cornell व TNAU से प्रेरित सलाह—बिना किसी ब्रांड नाम या खुराक के।",
-    f4Title: "अंतर्निहित ज्ञान आधार",
-    f4Desc: "स्थानीय ज्ञान आधार और विज़न मॉडल के साथ चलता है—API कुंजी की ज़रूरत नहीं।",
-    limitsTitle: "सीमाएं जानें",
-    limits: [
-      "केवल टमाटर के पत्ते: यह केवल टमाटर के 10 वर्गों की जांच करता है, अन्य फसलों के लिए नहीं।",
-      "लैब-शैली की PlantVillage तस्वीरों पर प्रशिक्षित है, इसलिए खेत की वास्तविक तस्वीरों में सटीकता कम हो सकती है।",
-      "यह स्थानीय कृषि अधिकारी या कृषि विज्ञान केंद्र (KVK) का विकल्प नहीं है।",
-      "Chrome में बोलकर लिखने (वॉयस इनपुट) के लिए इंटरनेट की आवश्यकता होती है।",
+      "KisanVoice किसानों को हिंदी, हिंग्लिश या अंग्रेज़ी में आवाज़ और फोटो से पत्ती जांच, Grad-CAM हीटमैप और 4-दिन का स्थानीय मौसम अलर्ट देता है।",
+    ctaPrimary: "मुफ़्त जांच शुरू करें →",
+    ctaSecondary: "समर्थित फसलें देखें →",
+    stat1Val: `${CROP_COUNT}`,
+    stat1Label: "समर्थित फसलें",
+    stat2Val: `${TOTAL_CLASSES}`,
+    stat2Label: "पत्ती रोग वर्ग",
+    stat3Val: "EN + हिन्दी",
+    stat3Label: "आवाज़ और टेक्स्ट",
+    stat4Val: "4-दिन",
+    stat4Label: "मौसम अलर्ट",
+    audienceEyebrow: "किसके लिए",
+    audienceTitle: "अन्न उगाने वाले हर किसान के लिए",
+    audiences: [
+      {
+        img: "/hero-farm.jpg",
+        alt: "किसान खेत में पत्ते की फोटो लेते हुए",
+        tag: "किसानों के लिए",
+        title: "हर समय मुफ़्त सलाह",
+        desc: "हिंदी, हिंग्लिश या अंग्रेज़ी में बोलकर पूछें और पत्ते की फोटो भेजकर सरल अगले कदम सुनें।",
+      },
+      {
+        img: "/card-kvk.jpg",
+        alt: "किसान और कृषि विशेषज्ञ खेत में जांच करते हुए",
+        tag: "FPO और KVK",
+        title: "स्पष्ट फील्ड स्क्रीनिंग",
+        desc: `${CROP_COUNT} फसलों (${TOTAL_CLASSES} वर्गों) के लिए Grad-CAM हीटमैप और सहेजा गया जांच इतिहास।`,
+      },
+      {
+        img: "/card-weather.jpg",
+        alt: "ताज़ी हरी पत्तियां और सुबह की ओस",
+        tag: "मौसम-आधारित देखभाल",
+        title: "फैलने से पहले सतर्क रहें",
+        desc: "4-दिन का स्थानीय मौसम अलर्ट नमी या गर्मी के जोखिम की जानकारी समय पर देता है।",
+      },
     ],
-    coverageTitle: "समर्थित टमाटर पत्ती वर्ग (10)",
-    coverageMore: "अन्य फसलें: जल्द आ रही हैं।",
-    bannerTitle: "अपने टमाटर के पत्ते की जांच करें?",
-    bannerBtn: "सहायक खोलें",
-    footerNote: "छिड़काव से पहले अपने नज़दीकी कृषि अधिकारी या KVK से सलाह ज़रूर लें।",
+    howEyebrow: "कैसे काम करता है",
+    howTitle: "खेत में 3 सरल चरण",
+    steps: [
+      {
+        step: "01",
+        title: "बोलें या लिखें",
+        desc: "हिंदी, हिंग्लिश या अंग्रेज़ी में दाग, पीलापन या मुड़ने के लक्षण बताएं।",
+      },
+      {
+        step: "02",
+        title: "फसल चुनें या स्वतः पहचान",
+        desc: "स्वतः पहचान पर रखें या अपनी फसल चुनें, और दिन की रोशनी में एक पत्ते की साफ़ फोटो भेजें।",
+      },
+      {
+        step: "03",
+        title: "सही कदम उठाएं",
+        desc: "Grad-CAM हीटमैप देखें, सलाह सुनें और मौसम जोखिम जांचें।",
+      },
+    ],
+    coverageEyebrow: "फसल कवरेज",
+    coverageTitle: `आज ${CROP_COUNT} फसलें तैयार`,
+    coverageSub: `${TOTAL_CLASSES} पत्ती रोग वर्ग और द्विभाषी सलाह।`,
+    coverageMore: "जल्द आ रही हैं: धान, गेहूं, कपास और अन्य",
+    classesWord: "वर्ग",
+    bannerTitle: "अपनी फसल की जांच के लिए तैयार?",
+    bannerSub: "छिड़काव से पहले अपने नज़दीकी कृषि अधिकारी या KVK से सलाह ज़रूर लें।",
+    bannerBtn: "सहायक खोलें →",
+    helplineLabel: "किसान हेल्पलाइन",
+    footerNote: "KisanVoice · द्विभाषी आवाज़ और पत्ती जांच सहायक",
   },
 } as const;
 
@@ -123,45 +161,68 @@ export default function Home({
   lang,
   onChangeLang,
   onStart,
+  onWeather,
 }: {
   lang: Lang;
   onChangeLang: (l: Lang) => void;
   onStart: () => void;
+  onWeather: () => void;
 }) {
   const t = COPY[lang];
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#070F0B] text-[#E8EDE9]">
-      {/* ── NAV ── */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#070F0B]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+    <div className="min-h-screen overflow-x-hidden bg-white text-[#112218]">
+      {/* ── FULL-BLEED PHOTOGRAPHIC HERO (with integrated transparent nav) ── */}
+      <section className="relative min-h-[84vh] flex flex-col justify-between overflow-hidden bg-[#0D2B1D] text-white">
+        {/* Background photograph + dark green atmospheric scrim */}
+        <img
+          src="/hero-field.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover object-center scale-[1.02]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B2216]/90 via-[#0D2B1D]/70 to-[#0D2B1D]/35"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#0B2216] via-transparent to-[#0B2216]/60"
+        />
+
+        {/* Top Bar inside Hero */}
+        <header className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-5 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2D6A4F] to-[#10B981]">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#BEF264] text-[#0D2B1D] shadow-sm">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
                 <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
               </svg>
             </div>
             <div>
               <span className="block text-base font-bold tracking-tight text-white">KisanVoice</span>
-              <span className="block text-xs text-white/70">
-                {lang === "hi" ? "केवल टमाटर के पत्ते" : "Tomato leaves only"}
+              <span className="block text-xs text-white/80">
+                {CROP_COUNT} crops · {TOTAL_CLASSES} classes
               </span>
             </div>
           </div>
 
-          <nav className="hidden items-center gap-6 text-sm font-medium text-white/75 md:flex">
-            <a href="#features" className="transition-colors hover:text-white">{t.navFeatures}</a>
-            <a href="#limits" className="transition-colors hover:text-white">{t.navLimits}</a>
-            <a href="#coverage" className="transition-colors hover:text-white">{t.navCoverage}</a>
+          <nav className="hidden items-center gap-7 text-sm font-medium text-white/90 md:flex">
+            <a href="#workflow" className="transition-colors hover:text-[#BEF264]">{t.navWorkflow}</a>
+            <a href="#audience" className="transition-colors hover:text-[#BEF264]">{t.navAudience}</a>
+            <a href="#coverage" className="transition-colors hover:text-[#BEF264]">{t.navCoverage}</a>
+            <button
+              type="button"
+              onClick={onWeather}
+              className="cursor-pointer transition-colors hover:text-[#BEF264]"
+            >
+              {lang === "hi" ? "मौसम" : "Weather"}
+            </button>
             <a
               href="tel:18001801551"
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs text-emerald-300 hover:bg-emerald-500/20"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-[#BEF264] hover:underline"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-              </svg>
-              <span>1800-180-1551</span>
+              1800-180-1551
             </a>
           </nav>
 
@@ -170,232 +231,159 @@ export default function Home({
             <button
               type="button"
               onClick={onStart}
-              className="hidden min-h-[44px] cursor-pointer rounded-full bg-gradient-to-r from-[#2D6A4F] to-[#10B981] px-5 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02] sm:inline-flex sm:items-center"
+              className="hidden min-h-[44px] cursor-pointer rounded-full bg-[#BEF264] px-5 py-2 text-sm font-bold text-[#0D2B1D] transition-all hover:bg-[#D9F99D] hover:-translate-y-0.5 sm:inline-flex sm:items-center"
             >
               {t.launch}
             </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* ── HERO ── */}
-      <section className="hero-mesh grid-overlay relative">
-        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-8 lg:grid-cols-12 lg:py-20">
-          <div className="space-y-6 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+        {/* Hero Copy */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 sm:px-8 lg:py-20">
+          <div className="animate-fade-up max-w-3xl space-y-6">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
               {t.badge}
-            </div>
+            </span>
 
-            <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              {t.titleA}{" "}
-              <span className="bg-gradient-to-r from-emerald-400 to-[#10B981] bg-clip-text text-transparent">
-                {t.titleB}
-              </span>
+            <h1 className="animate-fade-up delay-1 text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl">
+              {t.titleA}
+              <br />
+              {t.titleB}
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+            <p className="animate-fade-up delay-2 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
               {t.subtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="animate-fade-up delay-3 flex flex-wrap items-center gap-4 pt-2">
               <button
                 type="button"
                 onClick={onStart}
-                className="inline-flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-full bg-gradient-to-r from-[#2D6A4F] to-[#10B981] px-7 py-3 text-base font-bold text-white shadow-[0_0_24px_rgba(16,185,129,0.3)] transition-transform hover:scale-[1.02]"
+                className="min-h-[50px] cursor-pointer rounded-full bg-[#BEF264] px-7 py-3.5 text-base font-bold text-[#0D2B1D] shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#D9F99D] active:scale-[0.98]"
               >
                 {t.ctaPrimary}
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-                </svg>
               </button>
-              <a
-                href="#limits"
-                className="inline-flex min-h-[48px] items-center rounded-full border border-white/20 bg-white/5 px-6 py-3 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
+              <button
+                type="button"
+                onClick={onWeather}
+                className="inline-flex min-h-[50px] cursor-pointer items-center rounded-full border border-white/35 bg-white/5 px-6 py-3.5 text-base font-semibold text-white backdrop-blur-xs transition-all hover:bg-white/15"
               >
-                {t.ctaSecondary}
-              </a>
-            </div>
-
-            {/* 4 Honest Stats */}
-            <div className="grid grid-cols-2 gap-5 border-t border-white/15 pt-6 sm:grid-cols-4">
-              <div>
-                <p className="font-mono text-2xl font-bold text-emerald-400">{t.stat1Val}</p>
-                <p className="mt-1 text-sm text-white/75">{t.stat1Label}</p>
-              </div>
-              <div>
-                <p className="font-mono text-xl font-bold text-emerald-400">{t.stat2Val}</p>
-                <p className="mt-1 text-sm text-white/75">{t.stat2Label}</p>
-              </div>
-              <div>
-                <p className="font-mono text-2xl font-bold text-white">{t.stat3Val}</p>
-                <p className="mt-1 text-sm text-white/75">{t.stat3Label}</p>
-              </div>
-              <div>
-                <p className="font-mono text-2xl font-bold text-emerald-400">{t.stat4Val}</p>
-                <p className="mt-1 text-sm text-white/75">{t.stat4Label}</p>
-              </div>
+                {lang === "hi" ? "स्थानीय मौसम देखें →" : "Check local weather →"}
+              </button>
             </div>
           </div>
 
-          {/* Sample Mockup Card */}
-          <div className="lg:col-span-6">
-            <div className="rounded-3xl border border-white/15 bg-[#0D1A14]/90 p-5 backdrop-blur-xl sm:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold tracking-wider text-white/80">
-                    {t.showcaseTag}
-                  </span>
-                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-xs text-white/75">
-                    {t.sampleNotice}
-                  </span>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-                  {t.exampleChip}
-                </span>
-              </div>
-
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                <div className="relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F2419] to-[#071210] ring-1 ring-white/10">
-                  <div className="relative flex h-36 w-36 items-center justify-center">
-                    <div className="absolute h-20 w-20 rounded-full bg-red-500/30 blur-2xl" />
-                    <div className="absolute right-4 top-4 h-14 w-14 rounded-full bg-amber-500/40 blur-xl" />
-                    <svg viewBox="0 0 120 120" className="relative h-32 w-32" aria-hidden="true">
-                      <path d="M95 20 C60 22, 32 45, 25 90 C65 88, 92 62, 95 20 Z" fill="#2D6A4F" stroke="#6EE7B7" strokeWidth="1.2" />
-                      <path d="M25 90 Q60 55 95 20" stroke="#A7F3D0" strokeWidth="1.2" fill="none" />
-                      <circle cx="62" cy="52" r="12" fill="#EF4444" fillOpacity="0.5" />
-                      <circle cx="62" cy="52" r="6" fill="#FDE047" fillOpacity="0.7" />
-                      <circle cx="46" cy="70" r="8" fill="#F97316" fillOpacity="0.45" />
-                    </svg>
-                  </div>
-                  <span className="absolute bottom-3 left-3 rounded-lg bg-black/70 px-2.5 py-1 font-mono text-xs text-white/85">
-                    Grad-CAM Focus
-                  </span>
-                </div>
-
-                <div className="flex flex-col justify-between gap-4">
-                  <div className="space-y-4">
-                    <div>
-                      <p className="font-mono text-xs font-semibold uppercase tracking-wider text-white/70">
-                        {t.detectedLabel}
-                      </p>
-                      <p className="mt-1 text-xl font-bold text-white">{t.detectedDisease}</p>
-                    </div>
-                    <div className="space-y-2.5">
-                      <div>
-                        <div className="flex justify-between text-sm">
-                          <span className="font-semibold text-white">{t.pred1}</span>
-                          <span className="font-mono font-bold text-emerald-400">84%</span>
-                        </div>
-                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
-                          <div className="h-full w-[84%] rounded-full bg-gradient-to-r from-[#2D6A4F] to-emerald-400" />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex justify-between text-sm text-white/75">
-                          <span>{t.pred2}</span>
-                          <span className="font-mono">11%</span>
-                        </div>
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-                          <div className="h-full w-[11%] rounded-full bg-white/30" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
-                    <span className="font-mono text-xs font-semibold text-emerald-300">
-                      {t.voiceTag}
-                    </span>
-                    <p className="mt-1.5 text-sm leading-relaxed text-white/85">
-                      {t.voiceSample}
-                    </p>
-                  </div>
-                </div>
-              </div>
+          {/* Bottom Stats Bar over Hero */}
+          <div className="mt-12 grid grid-cols-2 gap-6 border-t border-white/20 pt-6 sm:grid-cols-4 max-w-3xl">
+            <div>
+              <p className="font-mono text-2xl font-bold text-[#BEF264]">{t.stat1Val}</p>
+              <p className="mt-0.5 text-sm text-white/80">{t.stat1Label}</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xl font-bold text-[#BEF264]">{t.stat2Val}</p>
+              <p className="mt-0.5 text-sm text-white/80">{t.stat2Label}</p>
+            </div>
+            <div>
+              <p className="font-mono text-xl font-bold text-white">{t.stat3Val}</p>
+              <p className="mt-0.5 text-sm text-white/80">{t.stat3Label}</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xl font-bold text-[#BEF264]">{t.stat4Val}</p>
+              <p className="mt-0.5 text-sm text-white/80">{t.stat4Label}</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── FEATURES ── */}
-      <section id="features" className="mx-auto max-w-7xl px-4 py-12 sm:px-8">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { icon: "mic", title: t.f1Title, desc: t.f1Desc },
-            { icon: "eye", title: t.f2Title, desc: t.f2Desc },
-            { icon: "shield", title: t.f3Title, desc: t.f3Desc },
-            { icon: "book", title: t.f4Title, desc: t.f4Desc },
-          ].map((f) => (
-            <div
-              key={f.title}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-6"
-            >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-                {f.icon === "mic" && (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                    <line x1="12" x2="12" y1="19" y2="22" />
-                  </svg>
-                )}
-                {f.icon === "eye" && (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                )}
-                {f.icon === "shield" && (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-                    <path d="m9 12 2 2 4-4" />
-                  </svg>
-                )}
-                {f.icon === "book" && (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-                  </svg>
-                )}
-              </div>
-              <h2 className="mt-4 text-base font-bold text-white">{f.title}</h2>
-              <p className="mt-2 text-base leading-relaxed text-white/75">{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* ── WHO IT'S FOR (Full-bleed Deep Forest Green Band with 3 Photo Cards) ── */}
+      <section id="audience" className="bg-[#0D2B1D] py-16 text-white sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#BEF264]">
+            {t.audienceEyebrow}
+          </p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            {t.audienceTitle}
+          </h2>
 
-      {/* ── LIMITS ── */}
-      <section id="limits" className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
-        <div className="rounded-3xl border border-amber-500/25 bg-amber-500/[0.06] p-6 sm:p-8 space-y-4">
-          <h2 className="text-xl font-bold text-white">{t.limitsTitle}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {t.limits.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-base leading-relaxed text-white/85">
-                <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-amber-400" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ── COVERAGE ── */}
-      <section id="coverage" className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
-        <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold text-white">{t.coverageTitle}</h2>
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-white/80">
-              {t.coverageMore}
-            </span>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {TOMATO_CLASSES.map((c) => (
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {t.audiences.map((a) => (
               <div
-                key={c.en}
-                className="rounded-xl border border-white/10 bg-black/25 px-3.5 py-3"
+                key={a.tag}
+                className="group overflow-hidden rounded-2xl bg-[#133826] transition-transform duration-300 hover:-translate-y-1.5"
               >
-                <p className="text-sm font-semibold text-white">{c.en}</p>
-                <p className="mt-0.5 text-sm text-emerald-300">{c.hi}</p>
+                <div className="overflow-hidden">
+                  <img
+                    src={a.img}
+                    alt={a.alt}
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                  />
+                </div>
+                <div className="p-6 space-y-2.5">
+                  <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#BEF264]">
+                    {a.tag}
+                  </p>
+                  <h3 className="text-xl font-bold text-white">{a.title}</h3>
+                  <p className="text-base leading-relaxed text-white/80">{a.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS (Warm Cream Band) ── */}
+      <section id="workflow" className="bg-[#F9F7F2] py-16 sm:py-20 border-b border-[#E7E2D8]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#2D6A4F]">
+            {t.howEyebrow}
+          </p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#112218] sm:text-4xl">
+            {t.howTitle}
+          </h2>
+
+          <div className="mt-10 grid gap-10 md:grid-cols-3">
+            {t.steps.map((s) => (
+              <div
+                key={s.step}
+                className="group border-l-2 border-[#C8C1B2] pl-5 space-y-2 transition-all duration-200 hover:border-[#0D2B1D] hover:pl-6"
+              >
+                <span className="font-mono text-sm font-bold text-[#2D6A4F]">{s.step}</span>
+                <h3 className="text-xl font-bold text-[#112218]">{s.title}</h3>
+                <p className="text-base leading-relaxed text-[#3F4E45]">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CROP COVERAGE (Clean White Band, Hairline List) ── */}
+      <section id="coverage" className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#2D6A4F]">
+                {t.coverageEyebrow}
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#112218] sm:text-4xl">
+                {t.coverageTitle}
+              </h2>
+              <p className="mt-2 text-base text-[#3F4E45]">{t.coverageSub}</p>
+            </div>
+            <p className="text-sm font-semibold text-[#B45309]">{t.coverageMore}</p>
+          </div>
+
+          <div className="mt-10 grid gap-x-10 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+            {SUPPORTED_CROPS.map((c) => (
+              <div
+                key={c.id}
+                className="group flex items-baseline justify-between border-b border-[#E7E2D8] py-4 px-2 -mx-2 rounded-lg transition-all duration-200 hover:bg-[#F9F7F2] hover:px-3"
+              >
+                <p className="text-base font-semibold text-[#112218]">
+                  {c.en} <span className="font-normal text-[#2D6A4F]">· {c.hi}</span>
+                </p>
+                <span className="font-mono text-xs font-medium text-[#4F5D54] group-hover:text-[#0D2B1D]">
+                  {c.classes} {t.classesWord}
+                </span>
               </div>
             ))}
           </div>
@@ -403,13 +391,14 @@ export default function Home({
       </section>
 
       {/* ── BOTTOM CTA ── */}
-      <section className="mx-auto max-w-7xl px-4 pb-10 pt-4 sm:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/15 bg-gradient-to-r from-[#0D1A14] to-[#122117] p-8 sm:flex-row sm:items-center sm:p-10">
+      <section className="bg-[#0D2B1D] py-16 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-8">
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-white sm:text-3xl">{t.bannerTitle}</h2>
-            <p className="text-base text-white/80">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{t.bannerTitle}</h2>
+            <p className="text-base text-white/85">{t.bannerSub}</p>
+            <p className="text-sm text-[#BEF264]">
               {t.helplineLabel}:{" "}
-              <a href="tel:18001801551" className="font-mono font-semibold text-emerald-300 underline">
+              <a href="tel:18001801551" className="font-mono font-semibold underline">
                 1800-180-1551
               </a>
             </p>
@@ -417,14 +406,14 @@ export default function Home({
           <button
             type="button"
             onClick={onStart}
-            className="min-h-[48px] shrink-0 cursor-pointer rounded-full bg-gradient-to-r from-[#2D6A4F] to-[#10B981] px-8 py-3 text-base font-bold text-white"
+            className="min-h-[50px] shrink-0 cursor-pointer rounded-full bg-[#BEF264] px-8 py-3.5 text-base font-bold text-[#0D2B1D] transition-all hover:-translate-y-0.5 hover:bg-[#D9F99D]"
           >
             {t.bannerBtn}
           </button>
         </div>
       </section>
 
-      <footer className="border-t border-white/10 py-6 text-center text-sm text-white/70">
+      <footer className="border-t border-white/10 bg-[#091F14] py-6 text-center text-sm text-white/75">
         {t.footerNote}
       </footer>
     </div>

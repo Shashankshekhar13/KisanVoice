@@ -22,6 +22,8 @@ def test_retrieval_returns_results():
 
 def test_crop_detection():
     assert detect_crop("mere tamatar ke patte peele hain") == "tomato"
+    assert detect_crop("mere aloo mein daag hai") == "potato"
+    assert detect_crop("मक्का के पत्ते पर धब्बे") == "maize"
     assert detect_crop("मेरी गेहूं की फसल") == "wheat"
     assert detect_crop("the price is high") is None
 

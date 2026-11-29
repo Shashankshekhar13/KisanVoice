@@ -9,7 +9,7 @@ from functools import lru_cache
 
 from app.services import ai_provider, profiles, vision
 from app.services.agriculture import (
-    HI_SECTION, SUPPORTED_CROPS, detect_crop, expand_query, guidance_for,
+    HI_SECTION, detect_crop, expand_query, get_supported_crops, guidance_for,
     local_answer, sources_for, unsupported_crop_message,
 )
 from app.services.retrieval import Retriever
@@ -19,16 +19,18 @@ MAX_TURNS = 10
 
 TEXT = {
     "en": {
-        "ask_photo": "To find out exactly which problem it is, please upload a clear close-up photo of one tomato leaf in daylight.",
+        "ask_photo": "To find out exactly which problem it is, please upload a clear close-up photo of one leaf in daylight.",
         "no_match": "I could not find a clear match in my guidance. Please tell me the crop and what you see on the leaves (spots, colour, curling, insects), and upload a close-up leaf photo.",
-        "uncertain": "I am not sure about this photo. Please send a clearer close-up of a single tomato leaf in daylight. If the problem continues, show the plant to your local agriculture officer.",
-        "assume": "This analysis assumes the photo is a tomato leaf. KisanVoice cannot check that for other crops.",
+        "uncertain": "I am not sure about this photo. Please send a clearer close-up of a single leaf in daylight. If the problem continues, show the plant to your local agriculture officer.",
+        "ask_crop": "Please tell me or select which crop this leaf is from before I check the photo.",
+        "assume": "This check assumes the photo is a leaf from the selected crop.",
     },
     "hi": {
-        "ask_photo": "सही समस्या जानने के लिए कृपया दिन की रोशनी में टमाटर के एक पत्ते की साफ़, पास से ली गई फोटो भेजें।",
+        "ask_photo": "सही समस्या जानने के लिए कृपया दिन की रोशनी में एक पत्ते की साफ़, पास से ली गई फोटो भेजें।",
         "no_match": "मुझे इसका स्पष्ट जवाब नहीं मिला। कृपया फसल का नाम और पत्तों पर क्या दिख रहा है (दाग, रंग, मुड़ना, कीड़े) बताएं, और पत्ते की पास से फोटो भेजें।",
-        "uncertain": "इस फोटो से मैं पक्का नहीं कह सकता। कृपया दिन की रोशनी में टमाटर के एक पत्ते की साफ़, पास से फोटो भेजें। समस्या बनी रहे तो अपने नज़दीकी कृषि अधिकारी को पौधा दिखाएं।",
-        "assume": "यह जाँच मानकर चलती है कि फोटो टमाटर के पत्ते की है। दूसरी फसलों के लिए KisanVoice यह जाँच नहीं कर सकता।",
+        "uncertain": "इस फोटो से मैं पक्का नहीं कह सकता। कृपया दिन की रोशनी में एक पत्ते की साफ़, पास से फोटो भेजें। समस्या बनी रहे तो अपने नज़दीकी कृषि अधिकारी को पौधा दिखाएं।",
+        "ask_crop": "कृपया फोटो की जाँच से पहले बताएं या चुनें कि यह किस फसल का पत्ता है।",
+        "assume": "यह जाँच चुनी गई फसल के पत्ते के आधार पर की गई है।",
     },
 }
 
@@ -96,7 +98,7 @@ def handle_chat(message: str, session_id: str | None, language: str) -> dict:
     base = {"session_id": s.id, "language": effective_lang, "detected_crop": s.crop,
             "sources": [], "fallback_reason": None}
 
-    if s.crop and s.crop not in SUPPORTED_CROPS:
+    if s.crop and s.crop not in get_supported_crops():
         reply = unsupported_crop_message(s.crop, effective_lang)
         remember(s, "assistant", reply)
         return {**base, "reply": reply, "source": "local", "needs_photo": False}
@@ -121,31 +123,61 @@ def handle_chat(message: str, session_id: str | None, language: str) -> dict:
             "needs_photo": needs_photo, "sources": sources_for(top_doc)}
 
 
-def handle_analysis(image, session_id: str | None, language: str, profile_id: str | None = None) -> dict:
+def handle_analysis(
+    image,
+    session_id: str | None,
+    language: str,
+    profile_id: str | None = None,
+    crop: str | None = None,
+) -> dict:
     s = get_session(session_id)
     s.language = language
 
-    if s.crop and s.crop not in SUPPORTED_CROPS:
-        reply = unsupported_crop_message(s.crop, language)
+    chosen_crop = crop.strip().lower() if crop and crop.strip() else s.crop
+    if chosen_crop:
+        s.crop = chosen_crop
+
+    if chosen_crop == "other" or (chosen_crop and chosen_crop not in get_supported_crops()):
+        label_crop = "this crop" if chosen_crop == "other" else chosen_crop
+        reply = unsupported_crop_message(label_crop, language)
         remember(s, "assistant", reply)
         scan_id = profiles.record_scan(profile_id, s.id, "unsupported_crop")
-        return {"session_id": s.id, "scan_id": scan_id, "status": "unsupported_crop", "reply": reply, "source": "local"}
+        return {"session_id": s.id, "scan_id": scan_id, "crop": chosen_crop,
+                "status": "unsupported_crop", "reply": reply, "source": "local"}
 
-    result = vision.analyze(image)  # may raise FileNotFoundError if the checkpoint is missing
-    assumption = None if s.crop == "tomato" else TEXT[language]["assume"]
-    base = {"session_id": s.id, "top_predictions": result["top_predictions"],
-            "assumption": assumption, "gradcam_png_base64": result.get("gradcam_png_base64")}
+    result = vision.analyze(image, crop=chosen_crop)  # None = auto-detect across all classes
+    detected_crop = chosen_crop or result.get("crop")
+    if result["status"] == "unsupported_crop":
+        reply = unsupported_crop_message(detected_crop or "this crop", language)
+        remember(s, "assistant", reply)
+        scan_id = profiles.record_scan(profile_id, s.id, "unsupported_crop")
+        return {"session_id": s.id, "scan_id": scan_id, "crop": detected_crop,
+                "status": "unsupported_crop", "reply": reply, "source": "local"}
+
+    base = {"session_id": s.id, "crop": detected_crop,
+            "top_predictions": result.get("top_predictions", []),
+            "assumption": None, "gradcam_png_base64": result.get("gradcam_png_base64")}
 
     if result["status"] != "confident":
         s.last_doc, s.last_status, s.last_vision = None, "uncertain", None
-        reply = TEXT[language]["uncertain"]
+        if result.get("reason") == "cross_crop":
+            reply = (
+                f"यह फोटो {chosen_crop} के पत्ते की नहीं लगती। कृपया सही फसल चुनें और पास से साफ़ फोटो भेजें।"
+                if language == "hi"
+                else f"This photo may not be a {chosen_crop} leaf. Please check the crop and send a clear close-up."
+            )
+            top_preds = []
+        else:
+            reply = TEXT[language]["uncertain"]
+            top_preds = result.get("top_predictions", [])
         remember(s, "assistant", reply)
-        top0 = result["top_predictions"][0] if result["top_predictions"] else None
+        top0 = top_preds[0] if top_preds else None
         scan_id = profiles.record_scan(
             profile_id, s.id, "uncertain",
             confidence=top0["confidence"] if top0 else None,
         )
-        return {**base, "scan_id": scan_id, "status": "uncertain", "reply": reply, "source": "local"}
+        return {**base, "top_predictions": top_preds, "scan_id": scan_id,
+                "status": "uncertain", "reply": reply, "source": "local"}
 
     top = result["top_predictions"][0]
     retriever = get_retriever()
@@ -160,8 +192,8 @@ def handle_analysis(image, session_id: str | None, language: str, profile_id: st
 
     local = local_answer(g, language)
     context = "\n\n".join(f"{h}: {t}" for h, t in g["sections"].items() if h != HI_SECTION)
-    note = f"{top['disease']} ({top['confidence']:.0%})"
-    out = ai_provider.generate("What is wrong with my tomato leaf and what should I do?",
+    note = f"{top['crop']} - {top['disease']} ({top['confidence']:.0%})"
+    out = ai_provider.generate(f"What is wrong with my {top['crop']} leaf and what should I do?",
                                context, language, local, vision=note)
     s.last_doc, s.last_status, s.last_vision = g["doc_id"], "confident", note
     remember(s, "assistant", out["text"])

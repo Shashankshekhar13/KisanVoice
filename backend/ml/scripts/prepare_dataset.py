@@ -51,8 +51,9 @@ def group_near_duplicates(hashes: list[int], max_dist: int) -> list[int]:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", required=True, help="folder containing Tomato* class folders")
+    ap.add_argument("--src", required=True, help="folder containing class folders")
     ap.add_argument("--dst", required=True)
+    ap.add_argument("--prefix", default="", help="only include class folders starting with this prefix (default: all)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--val", type=float, default=0.15)
     ap.add_argument("--test", type=float, default=0.15)
@@ -62,9 +63,12 @@ def main():
     src, dst = Path(args.src), Path(args.dst)
     rng = random.Random(args.seed)
 
-    class_dirs = sorted(d for d in src.iterdir() if d.is_dir() and d.name.lower().startswith("tomato"))
+    class_dirs = sorted(
+        d for d in src.iterdir()
+        if d.is_dir() and (not args.prefix or d.name.lower().startswith(args.prefix.lower()))
+    )
     if not class_dirs:
-        raise SystemExit(f"No Tomato* folders found in {src}")
+        raise SystemExit(f"No matching class folders found in {src}")
 
     for split in ("train", "val", "test"):
         if (dst / split).exists():

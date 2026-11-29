@@ -17,6 +17,7 @@ def analyze_crop(
     file: UploadFile = File(...),
     session_id: str | None = Form(None),
     profile_id: str | None = Form(None),
+    crop: str | None = Form(None),
     language: str = Form("en"),
 ):
     if language not in ("en", "hi"):
@@ -32,6 +33,6 @@ def analyze_crop(
     except Exception:
         raise HTTPException(status_code=400, detail="This file is not a valid image.")
     try:
-        return conversation.handle_analysis(image, session_id, language, profile_id=profile_id)
+        return conversation.handle_analysis(image, session_id, language, profile_id=profile_id, crop=crop)
     except FileNotFoundError:
         raise HTTPException(status_code=503, detail="Crop model file is not installed on this server.")

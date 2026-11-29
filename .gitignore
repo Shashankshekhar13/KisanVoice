@@ -9,7 +9,9 @@ dist/
 frontend/dist/
 backend/ml/data/raw/*
 backend/ml/data/processed/*
+backend/ml/data/processed_all/*
 backend/ml/artifacts/*.pt
+!backend/ml/artifacts/efficientnet_b0_multicrop.pt
 backend/ml/artifacts/*.pth
 backend/data/
 !**/.gitkeep

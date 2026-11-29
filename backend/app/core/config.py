@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     db_path: str = "data/kisanvoice.db"
     weather_cache_seconds: int = 1800
 
+    # Vision checkpoint name under backend/ml/artifacts (empty = auto-select multicrop if present)
+    model_ckpt: str = ""
+    # Untuned threshold for unmasked cross-crop mismatch check
+    cross_crop_threshold: float = 0.70
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

@@ -30,7 +30,7 @@ def test_chat_works_without_keys():
 def test_unsupported_crop_gets_text_guidance_only():
     r = client.post(URL, json={"message": "mere gehun ki fasal peeli hai"})
     body = r.json()
-    assert body["detected_crop"] == "wheat" and "tomato" in body["reply"].lower()
+    assert body["detected_crop"] == "wheat" and "cannot currently analyze" in body["reply"].lower()
 
 
 def test_session_remembers_crop():

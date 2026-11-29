@@ -7,29 +7,76 @@ export interface Msg {
   badge?: string;
 }
 
+const HEADING_RE = /^(Symptoms|What to do now|Prevention|When to get expert help|हिंदी सारांश):/i;
+
+function FormattedText({ text }: { text: string }) {
+  const blocks = text.split(/\n{2,}/);
+  return (
+    <div className="space-y-3">
+      {blocks.map((block, idx) => {
+        const trimmed = block.trim();
+        if (!trimmed) return null;
+        if (idx === 0 && !trimmed.includes("\n") && !HEADING_RE.test(trimmed) && trimmed.length < 60) {
+          return (
+            <p key={idx} className="text-lg font-bold text-[#112218]">
+              {trimmed}
+            </p>
+          );
+        }
+        const m = trimmed.match(HEADING_RE);
+        if (m) {
+          const heading = m[1];
+          const rest = trimmed.slice(m[0].length).trim();
+          const lines = rest.split("\n").map((l) => l.trim()).filter(Boolean);
+          const hasBullets = lines.some((l) => l.startsWith("- "));
+          return (
+            <div key={idx} className="space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">{heading}</p>
+              {hasBullets ? (
+                <ul className="space-y-1 text-[15px] leading-relaxed text-[#1E2E24] list-disc pl-5">
+                  {lines.map((l, i) => (
+                    <li key={i}>{l.replace(/^-\s*/, "")}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[15px] leading-relaxed text-[#1E2E24] whitespace-pre-line">{rest}</p>
+              )}
+            </div>
+          );
+        }
+        return (
+          <p key={idx} className="text-[15px] leading-relaxed text-[#1E2E24] whitespace-pre-line">
+            {trimmed}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function ChatMessage({ msg, lang }: { msg: Msg; lang: Lang }) {
   const mine = msg.role === "user";
   return (
     <div className={`flex ${mine ? "justify-end msg-right" : "justify-start msg-left"}`}>
       <div
-        className={`max-w-[90%] sm:max-w-[82%] rounded-2xl px-4 py-3 text-base leading-relaxed whitespace-pre-line ${
+        className={`max-w-[90%] sm:max-w-[84%] rounded-2xl px-5 py-4 text-base leading-relaxed ${
           mine
-            ? "rounded-br-sm bg-gradient-to-r from-[#2D6A4F] to-[#1E5A3F] text-white"
-            : "rounded-bl-sm border border-white/15 bg-white/[0.04] text-white/95 backdrop-blur-sm"
+            ? "rounded-br-sm bg-[#1B4332] text-white shadow-xs whitespace-pre-line"
+            : "rounded-bl-sm border border-[#E2DDD2] bg-white text-[#112218] shadow-2xs"
         }`}
       >
-        {msg.text}
+        {mine ? msg.text : <FormattedText text={msg.text} />}
         {!mine && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE4] pt-2.5 text-xs">
             {msg.badge && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 font-medium text-white/80">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EFE6] px-2.5 py-0.5 font-medium text-[#3F4E45]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#2D6A4F]" />
                 {msg.badge}
               </span>
             )}
             <button
               type="button"
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 font-medium text-emerald-300 transition-colors hover:bg-emerald-500/10"
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 font-semibold text-[#1B4332] transition-colors hover:bg-[#EAF4EE]"
               onClick={() => speak(msg.text, lang)}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

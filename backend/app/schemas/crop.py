@@ -16,6 +16,7 @@ class Prediction(BaseModel):
 class CropAnalysis(BaseModel):
     session_id: str
     scan_id: str | None = None
+    crop: str | None = None
     status: Literal["confident", "uncertain", "unsupported_crop"]
     top_predictions: list[Prediction] = []
     reply: str

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SUPPORTED_CROPS, TOTAL_CLASSES } from "../data/crops";
 import { analyzeCrop, fetchWeather, sendChat } from "../services/api";
 import { hasVoiceFor, onVoicesReady, speak, stopSpeaking } from "../services/speech";
 import { useProfile } from "../hooks/useProfile";
@@ -6,12 +7,9 @@ import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
 import type { CropAnalysis, Lang, WeatherData } from "../types";
 import ChatMessage, { type Msg } from "./ChatMessage";
 import DiseaseResult from "./DiseaseResult";
-import HistoryModal from "./HistoryModal";
 import ImageUploader from "./ImageUploader";
 import LanguageSelector from "./LanguageSelector";
-import ProfileModal from "./ProfileModal";
 import VoiceButton from "./VoiceButton";
-import WeatherCard from "./WeatherCard";
 
 function badge(source: string, fallback: string | null, lang: Lang): string {
   if (source === "local") {
@@ -47,14 +45,12 @@ export default function VoiceAssistant({
   const [preview, setPreview] = useState<string | null>(null);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [showTips, setShowTips] = useState(true);
+  const [selectedCrop, setSelectedCrop] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [, setVoicesTick] = useState(0);
 
-  const { profile, saveProfile, removeProfile } = useProfile();
+  const { profile } = useProfile();
   const [weather, setWeather] = useState<WeatherData | null>(null);
-  const [weatherErr, setWeatherErr] = useState(false);
-  const [showProfile, setShowProfile] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
 
   const sr = useSpeechRecognition(lang);
   const endRef = useRef<HTMLDivElement>(null);
@@ -66,16 +62,11 @@ export default function VoiceAssistant({
   useEffect(() => {
     if (!profile) {
       setWeather(null);
-      setWeatherErr(false);
       return;
     }
-    setWeatherErr(false);
     fetchWeather(profile.latitude, profile.longitude)
       .then((w) => setWeather(w))
-      .catch(() => {
-        setWeather(null);
-        setWeatherErr(true);
-      });
+      .catch(() => setWeather(null));
   }, [profile]);
 
   useEffect(() => {
@@ -113,6 +104,10 @@ export default function VoiceAssistant({
     try {
       const r = await sendChat(text, sessionId, lang);
       setSessionId(r.session_id);
+      if (r.detected_crop) {
+        const isKnown = SUPPORTED_CROPS.some((c) => c.id === r.detected_crop);
+        setSelectedCrop(isKnown ? r.detected_crop : "other");
+      }
       addAssistant(r.reply, r.source, r.fallback_reason);
     } catch (e) {
       fail(e, () => void submitText(text, false));
@@ -138,7 +133,7 @@ export default function VoiceAssistant({
       ]);
     }
     try {
-      const r = await analyzeCrop(file, sessionId, lang, profile?.id ?? null);
+      const r = await analyzeCrop(file, sessionId, lang, profile?.id ?? null, selectedCrop);
       setSessionId(r.session_id);
       setAnalysis(r);
       addAssistant(r.reply, r.source, r.fallback_reason);
@@ -152,6 +147,7 @@ export default function VoiceAssistant({
   function newChat() {
     stopSpeaking();
     setSessionId(null);
+    setSelectedCrop(null);
     setMessages([]);
     setAnalysis(null);
     if (preview) URL.revokeObjectURL(preview);
@@ -171,10 +167,10 @@ export default function VoiceAssistant({
 
   return (
     <div className="assistant-bg flex h-screen flex-col overflow-x-hidden">
-      {/* ── TOP BAR ── */}
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#070F0B]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
-          <div className="flex items-center gap-2 min-w-0">
+      {/* ── CLEAN TOP BAR ── */}
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#0D2B1D] text-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-2.5 min-w-0">
             {onBack && (
               <button
                 type="button"
@@ -183,7 +179,7 @@ export default function VoiceAssistant({
                   stopSpeaking();
                   onBack();
                 }}
-                className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white/85 transition-colors hover:bg-white/10"
+                className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m15 18-6-6 6-6" />
@@ -192,52 +188,30 @@ export default function VoiceAssistant({
             )}
             <div className="min-w-0">
               <h1 className="truncate text-sm font-bold text-white sm:text-base">KisanVoice</h1>
-              <p className="truncate text-xs text-emerald-300">
-                {lang === "hi" ? "केवल टमाटर के पत्ते" : "Tomato leaves only"}
-                {profile ? ` · ${profile.place}` : ""}
+              <p className="truncate text-xs font-medium text-[#BEF264]">
+                {lang === "hi"
+                  ? `${SUPPORTED_CROPS.length} फसलें · ${TOTAL_CLASSES} वर्ग`
+                  : `${SUPPORTED_CROPS.length} crops · ${TOTAL_CLASSES} classes`}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Desktop controls (>= 640px) */}
             <div className="hidden sm:flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowProfile(true)}
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-white/85 hover:bg-white/10"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-                <span>{profile ? (lang === "hi" ? "स्थान" : "Place") : lang === "hi" ? "स्थान चुनें" : "Set place"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowHistory(true)}
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-white/85 hover:bg-white/10"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-                <span>{lang === "hi" ? "इतिहास" : "History"}</span>
-              </button>
               <button
                 type="button"
                 role="switch"
                 aria-checked={autoSpeak}
                 onClick={() => setAutoSpeak((v) => !v)}
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-white/85 hover:bg-white/10"
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20"
               >
-                <span className={`h-2 w-2 rounded-full ${autoSpeak ? "bg-emerald-400" : "bg-white/30"}`} />
+                <span className={`h-2 w-2 rounded-full ${autoSpeak ? "bg-[#BEF264]" : "bg-white/40"}`} />
                 <span>{lang === "hi" ? "आवाज़" : "Voice"}</span>
               </button>
               <button
                 type="button"
                 onClick={newChat}
-                className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-white/85 hover:bg-white/10"
+                className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20"
               >
                 {lang === "hi" ? "नई बातचीत" : "New chat"}
               </button>
@@ -245,13 +219,12 @@ export default function VoiceAssistant({
 
             <LanguageSelector value={lang} onChange={changeLang} />
 
-            {/* Mobile menu button (< 640px) */}
             <button
               type="button"
               aria-label="Menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
-              className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white/85 sm:hidden"
+              className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white sm:hidden"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="4" x2="20" y1="6" y2="6" />
@@ -262,35 +235,14 @@ export default function VoiceAssistant({
           </div>
         </div>
 
-        {/* Mobile dropdown menu */}
         {menuOpen && (
-          <div className="border-t border-white/10 bg-[#0D1A14] px-4 py-3 sm:hidden grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setShowProfile(true);
-              }}
-              className="min-h-[44px] cursor-pointer rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-white"
-            >
-              {profile ? (lang === "hi" ? "स्थान बदलें" : "Change place") : lang === "hi" ? "स्थान चुनें" : "Set place"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setShowHistory(true);
-              }}
-              className="min-h-[44px] cursor-pointer rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-white"
-            >
-              {lang === "hi" ? "इतिहास" : "History"}
-            </button>
+          <div className="border-t border-white/10 bg-[#133826] px-4 py-3 sm:hidden grid grid-cols-2 gap-2">
             <button
               type="button"
               role="switch"
               aria-checked={autoSpeak}
               onClick={() => setAutoSpeak((v) => !v)}
-              className="min-h-[44px] cursor-pointer rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-white"
+              className="min-h-[44px] cursor-pointer rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white"
             >
               {autoSpeak
                 ? lang === "hi" ? "आवाज़: चालू" : "Voice: On"
@@ -299,7 +251,7 @@ export default function VoiceAssistant({
             <button
               type="button"
               onClick={newChat}
-              className="min-h-[44px] cursor-pointer rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-white"
+              className="min-h-[44px] cursor-pointer rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white"
             >
               {lang === "hi" ? "नई बातचीत" : "New chat"}
             </button>
@@ -307,72 +259,60 @@ export default function VoiceAssistant({
         )}
       </header>
 
-      {/* ── MESSAGES ── */}
-      <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 overflow-y-auto px-4 py-5">
-        {profile && (
-          <WeatherCard
-            lang={lang}
-            place={profile.place}
-            weather={weather}
-            unavailable={weatherErr}
-          />
-        )}
-
+      {/* ── FULL-WIDTH SCROLL AREA (scrollbar at right edge, never overlaps composer) ── */}
+      <main className="min-h-0 w-full flex-1 overflow-y-auto px-4 py-6">
+        <div className="mx-auto flex min-h-full max-w-3xl flex-col space-y-4 pb-4">
         {messages.length === 0 && (
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-white/15 bg-white/[0.04] p-5">
-              <p className="text-base font-bold text-white">
-                {lang === "hi" ? "नमस्ते! फसल की समस्या बताएं" : "Describe what you see on your tomato crop"}
-              </p>
-              <p className="mt-1 text-base text-white/80">
-                {lang === "hi"
-                  ? "बोलकर या लिखकर लक्षण बताएं, और टमाटर के पत्ते की फोटो भेजें।"
-                  : "Speak or type symptoms, and send a photo of a tomato leaf."}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {SAMPLE_PROMPTS[lang].map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => void submitText(p)}
-                    className="min-h-[40px] cursor-pointer rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-300 transition-colors hover:bg-emerald-500/20"
-                  >
-                    {p} →
-                  </button>
-                ))}
+          <div className="animate-fade-up my-auto py-4 space-y-6">
+            <div className="text-center space-y-2">
+              <div className="animate-float mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1B4332] text-white shadow-[0_8px_20px_rgba(27,67,50,0.22)]">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                </svg>
               </div>
+              <h2 className="text-2xl font-bold tracking-tight text-[#112218] sm:text-3xl">
+                {lang === "hi" ? "फसल की समस्या बताएं" : "What do you see on your crop?"}
+              </h2>
+              <p className="mx-auto max-w-md text-base text-[#3F4E45]">
+                {lang === "hi"
+                  ? "बोलकर या लिखकर लक्षण बताएं, या सीधे पत्ते की फोटो भेजें।"
+                  : "Speak or type symptoms, or upload a leaf photo directly."}
+              </p>
+            </div>
+
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              {SAMPLE_PROMPTS[lang].map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => void submitText(p)}
+                  className="group flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#DFDAD0] bg-white px-4 py-3 text-left text-sm font-semibold text-[#112218] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2D6A4F] hover:bg-[#EAF4EE] hover:shadow-md active:scale-[0.98]"
+                >
+                  <span>{p}</span>
+                  <span className="text-[#2D6A4F] transition-transform duration-200 group-hover:translate-x-1">→</span>
+                </button>
+              ))}
             </div>
 
             {showTips && (
-              <div className="rounded-2xl border border-white/15 bg-white/[0.03] p-5 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-bold text-emerald-300">
-                    {lang === "hi" ? "साफ़ फोटो लेने के सुझाव" : "Photo tips for a better check"}
-                  </p>
-                  <button
-                    type="button"
-                    aria-label={lang === "hi" ? "सुझाव बंद करें" : "Dismiss photo tips"}
-                    onClick={() => setShowTips(false)}
-                    className="min-h-[36px] min-w-[36px] cursor-pointer rounded-lg text-xs text-white/75 hover:bg-white/10"
-                  >
-                    ✕
-                  </button>
-                </div>
-                <ul className="space-y-1 text-sm text-white/80 list-disc pl-5">
-                  {lang === "hi" ? (
-                    <>
-                      <li>दिन की रोशनी में केवल एक पत्ते की पास से फोटो लें।</li>
-                      <li>पत्ता फ्रेम में पूरा और साफ़ फोकस में रखें।</li>
-                      <li>पत्ते पर हाथ या छाया न आने दें।</li>
-                    </>
-                  ) : (
-                    <>
-                      <li>Take a close-up of ONE leaf in bright daylight.</li>
-                      <li>Fill the frame and keep the leaf in sharp focus.</li>
-                      <li>Avoid shadows or hands covering the leaf.</li>
-                    </>
-                  )}
-                </ul>
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E2DDD2] bg-white px-4 py-2.5 text-xs text-[#3F4E45]">
+                <span>
+                  <strong className="text-[#1B4332]">
+                    {lang === "hi" ? "फोटो सुझाव: " : "Photo tip: "}
+                  </strong>
+                  {lang === "hi"
+                    ? "दिन की रोशनी में केवल एक पत्ते की साफ़, पास से फोटो लें (हाथ या छाया न हो)।"
+                    : "Close-up of ONE leaf in bright daylight, in focus, with no shadows or hands."}
+                </span>
+                <button
+                  type="button"
+                  aria-label={lang === "hi" ? "सुझाव बंद करें" : "Dismiss photo tips"}
+                  onClick={() => setShowTips(false)}
+                  className="min-h-[32px] min-w-[32px] shrink-0 cursor-pointer rounded-lg text-[#4F5D54] hover:bg-[#F3EFE6] hover:text-[#112218]"
+                >
+                  ✕
+                </button>
               </div>
             )}
           </div>
@@ -391,13 +331,12 @@ export default function VoiceAssistant({
           />
         )}
 
-        {/* Loading Skeleton */}
         {busyMode && (
-          <div className="msg-left rounded-2xl border border-white/10 bg-white/[0.04] p-4 space-y-3 animate-pulse">
-            <div className="h-3 w-1/3 rounded bg-white/15" />
-            <div className="h-3 w-5/6 rounded bg-white/10" />
-            {busyMode === "photo" && <div className="h-24 w-full rounded-xl bg-white/10" />}
-            <p className="text-xs text-white/75">
+          <div className="msg-left rounded-2xl border border-[#DFDAD0] bg-white p-4 space-y-3 animate-pulse">
+            <div className="h-3 w-1/3 rounded bg-[#E6E1D6]" />
+            <div className="h-3 w-5/6 rounded bg-[#EFECE4]" />
+            {busyMode === "photo" && <div className="h-24 w-full rounded-xl bg-[#EFECE4]" />}
+            <p className="text-xs font-medium text-[#4F5D54]">
               {busyMode === "photo"
                 ? lang === "hi" ? "फोटो की जाँच हो रही है…" : "Checking leaf photo…"
                 : lang === "hi" ? "जवाब तैयार हो रहा है…" : "Preparing guidance…"}
@@ -405,15 +344,14 @@ export default function VoiceAssistant({
           </div>
         )}
 
-        {/* Error State with Retry */}
         {error && (
-          <div className="msg-left flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/15 px-4 py-3 text-sm font-medium text-red-200">
+          <div className="msg-left flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
             <span>{error}</span>
             {lastAction && (
               <button
                 type="button"
                 onClick={lastAction}
-                className="min-h-[36px] cursor-pointer rounded-lg border border-red-300/30 bg-red-500/20 px-3 py-1 text-xs font-bold text-white hover:bg-red-500/30"
+                className="min-h-[36px] cursor-pointer rounded-lg border border-red-300 bg-white px-3 py-1 text-xs font-bold text-red-800 hover:bg-red-100"
               >
                 {lang === "hi" ? "फिर कोशिश करें" : "Retry"}
               </button>
@@ -422,68 +360,65 @@ export default function VoiceAssistant({
         )}
 
         {noVoice && autoSpeak && (
-          <p className="text-xs text-amber-300">
+          <p className="text-xs font-medium text-[#78350F]">
             {lang === "hi"
               ? "इस ब्राउज़र में हिंदी आवाज़ नहीं मिली; जवाब लिखे दिखेंगे।"
               : "No TTS voice found for this language in your browser."}
           </p>
         )}
         <div ref={endRef} />
+        </div>
       </main>
 
-      {/* ── INPUT BAR ── */}
-      <footer className="mx-auto w-full max-w-3xl px-3 pb-4 pt-2 sm:px-4">
-        {sr.error && <p className="mb-2 text-xs text-red-300">Mic: {sr.error}</p>}
-        <div className="flex items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.05] p-2 backdrop-blur-xl">
-          <VoiceButton
-            lang={lang}
-            supported={sr.supported}
-            listening={sr.listening}
-            onStart={sr.start}
-            onStop={sr.stop}
-          />
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && send()}
-            placeholder={lang === "hi" ? "यहाँ लिखें या बोलें…" : "Type or edit symptoms…"}
-            className="min-w-0 flex-1 bg-transparent px-2.5 py-2 text-base text-white placeholder-white/60 focus:outline-none"
-          />
-          <ImageUploader lang={lang} busy={busy} onFile={(f) => void onFile(f)} />
-          <button
-            type="button"
-            onClick={send}
-            disabled={busy || !input.trim()}
-            aria-label={lang === "hi" ? "भेजें" : "Send"}
-            className="inline-flex h-12 min-w-[48px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2D6A4F] to-[#10B981] px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <span className="hidden sm:inline">{lang === "hi" ? "भेजें" : "Send"}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />
-            </svg>
-          </button>
+      {/* ── CLEAN SINGLE-ROW COMPOSER DOCK (no overlap) ── */}
+      <footer className="shrink-0 border-t border-[#E4DFD4] bg-[#F9F7F2]/95 px-4 py-3 backdrop-blur-md">
+        <div className="mx-auto max-w-3xl space-y-2">
+          {sr.error && <p className="text-xs font-medium text-red-700">Mic: {sr.error}</p>}
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#D4CEC0] bg-white p-2 shadow-sm">
+            <VoiceButton
+              lang={lang}
+              supported={sr.supported}
+              listening={sr.listening}
+              onStart={sr.start}
+              onStop={sr.stop}
+            />
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && send()}
+              placeholder={lang === "hi" ? "यहाँ लिखें या बोलें…" : "Type or edit symptoms…"}
+              className="min-w-[140px] flex-1 bg-transparent px-2 py-2 text-base text-[#112218] placeholder-[#6B7A70] focus:outline-none"
+            />
+            <select
+              aria-label={lang === "hi" ? "फसल चुनें" : "Select crop"}
+              value={selectedCrop ?? ""}
+              onChange={(e) => setSelectedCrop(e.target.value || null)}
+              className="h-12 max-w-[145px] cursor-pointer rounded-xl border border-[#D4CEC0] bg-[#FAF8F3] px-2.5 text-xs font-semibold text-[#112218] focus:border-[#2D6A4F] focus:outline-none"
+            >
+              <option value="">{lang === "hi" ? "फसल: स्वतः" : "Crop: Auto"}</option>
+              {SUPPORTED_CROPS.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {lang === "hi" ? c.hi : c.en}
+                </option>
+              ))}
+              <option value="other">{lang === "hi" ? "अन्य फसल" : "Other crop"}</option>
+            </select>
+            <ImageUploader lang={lang} busy={busy} onFile={(f) => void onFile(f)} />
+            <button
+              type="button"
+              onClick={send}
+              disabled={busy || !input.trim()}
+              aria-label={lang === "hi" ? "भेजें" : "Send"}
+              className="inline-flex h-12 min-w-[48px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#1B4332] px-4 text-sm font-bold text-white transition-colors hover:bg-[#2D6A4F] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <span className="hidden sm:inline">{lang === "hi" ? "भेजें" : "Send"}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />
+              </svg>
+            </button>
+          </div>
         </div>
       </footer>
-
-      {showProfile && (
-        <ProfileModal
-          lang={lang}
-          profile={profile}
-          onClose={() => setShowProfile(false)}
-          onSave={saveProfile}
-          onDelete={removeProfile}
-          onChangeLang={changeLang}
-        />
-      )}
-
-      {showHistory && (
-        <HistoryModal
-          lang={lang}
-          profileId={profile?.id ?? null}
-          onClose={() => setShowHistory(false)}
-          onSetPlace={() => setShowProfile(true)}
-        />
-      )}
     </div>
   );
 }

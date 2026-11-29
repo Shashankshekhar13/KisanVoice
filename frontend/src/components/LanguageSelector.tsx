@@ -13,7 +13,7 @@ export default function LanguageSelector({
   ];
   return (
     <div
-      className="inline-flex rounded-full border border-white/15 bg-white/5 p-1"
+      className="inline-flex rounded-full border border-[#D9D3C5] bg-[#EDE9DF] p-1"
       role="group"
       aria-label="Language"
     >
@@ -23,10 +23,10 @@ export default function LanguageSelector({
           type="button"
           onClick={() => onChange(i.id)}
           aria-pressed={value === i.id}
-          className={`min-h-[44px] min-w-[44px] cursor-pointer rounded-full px-3.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-emerald-400 ${
+          className={`min-h-[44px] min-w-[44px] cursor-pointer rounded-full px-3.5 text-sm font-semibold transition-all ${
             value === i.id
-              ? "bg-gradient-to-r from-[#2D6A4F] to-[#10B981] text-white shadow-[0_0_12px_rgba(16,185,129,0.25)]"
-              : "text-white/75 hover:text-white"
+              ? "bg-[#1B4332] text-white shadow-xs"
+              : "text-[#3F4E45] hover:text-[#112218]"
           }`}
         >
           {i.label}

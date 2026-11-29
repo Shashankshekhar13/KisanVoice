@@ -21,7 +21,6 @@ from tqdm import tqdm
 from ml.models.efficientnet import build_model
 
 ROOT = Path(__file__).resolve().parents[1]
-TEST_DIR = ROOT / "data" / "processed" / "test"
 ARTIFACTS = ROOT / "artifacts"
 
 
@@ -37,14 +36,16 @@ def ece_score(conf, correct, bins=10):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--name", default="efficientnet_b0_tomato")
+    ap.add_argument("--data", default="processed", help="dataset folder under ml/data")
+    ap.add_argument("--name", default="efficientnet_b0_tomato", help="checkpoint and output base name")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
-    out_json = ARTIFACTS / "test_metrics.json"
+    test_dir = ROOT / "data" / args.data / "test"
+    out_json = ARTIFACTS / f"{args.name}_metrics.json"
     if out_json.exists() and not args.force:
-        raise SystemExit("test_metrics.json already exists. Test set was already used. Use --force only if you must.")
+        raise SystemExit(f"{out_json.name} already exists. Test set was already used. Use --force only if you must.")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ckpt = torch.load(ARTIFACTS / f"{args.name}.pt", map_location=device, weights_only=True)
@@ -55,7 +56,7 @@ def main():
         transforms.ToTensor(),
         transforms.Normalize(ckpt["mean"], ckpt["std"]),
     ])
-    ds = datasets.ImageFolder(TEST_DIR, tf)
+    ds = datasets.ImageFolder(test_dir, tf)
     assert ds.classes == classes, "Class order mismatch between checkpoint and test folder"
     loader = DataLoader(ds, batch_size=64, shuffle=False, num_workers=args.workers)
 
@@ -100,19 +101,20 @@ def main():
     }
     out_json.write_text(json.dumps(result, indent=2))
 
-    short = [c.replace("Tomato___", "").replace("_", " ")[:18] for c in classes]
-    fig, ax = plt.subplots(figsize=(9, 8))
+    short = [c.replace("___", " ").replace("_", " ")[:22] for c in classes]
+    fig, ax = plt.subplots(figsize=(max(9, len(classes) * 0.35), max(8, len(classes) * 0.32)))
     ax.imshow(cm, cmap="Greens")
-    ax.set_xticks(range(len(classes)), short, rotation=60, ha="right")
-    ax.set_yticks(range(len(classes)), short)
+    ax.set_xticks(range(len(classes)), short, rotation=75, ha="right", fontsize=6)
+    ax.set_yticks(range(len(classes)), short, fontsize=6)
     for i in range(len(classes)):
         for j in range(len(classes)):
-            ax.text(j, i, cm[i, j], ha="center", va="center", fontsize=7)
+            if cm[i, j] > 0:
+                ax.text(j, i, cm[i, j], ha="center", va="center", fontsize=5)
     ax.set_xlabel("Predicted")
     ax.set_ylabel("True")
-    ax.set_title("Test confusion matrix")
+    ax.set_title(f"{args.name} test confusion matrix")
     fig.tight_layout()
-    fig.savefig(ARTIFACTS / "confusion_matrix.png", dpi=150)
+    fig.savefig(ARTIFACTS / f"{args.name}_confusion_matrix.png", dpi=150)
 
     print(f"Test images: {len(labels)}")
     print(f"Accuracy {acc:.4f} | Top-3 {top3:.4f} | Macro P {p.mean():.4f} R {r.mean():.4f} F1 {f.mean():.4f} | ECE {ece:.4f}")

@@ -79,6 +79,186 @@
       "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/managing-tomato-diseases-successfully/"
     }
   ],
+  "apple_apple_scab": [
+    {
+      "title": "Cornell Tree Fruit: Apple Scab",
+      "url": "https://treefruit.cornell.edu/crop-protection/disease-management/apple-scab/"
+    }
+  ],
+  "apple_black_rot": [
+    {
+      "title": "Penn State Extension: Apple Black Rot",
+      "url": "https://extension.psu.edu/apple-disease-black-rot"
+    }
+  ],
+  "apple_cedar_apple_rust": [
+    {
+      "title": "UMN Extension: Cedar-Apple Rust",
+      "url": "https://extension.umn.edu/plant-diseases/cedar-apple-rust"
+    }
+  ],
+  "apple_healthy": [
+    {
+      "title": "Cornell Tree Fruit: Apple Disease Management",
+      "url": "https://treefruit.cornell.edu/crop-protection/disease-management/"
+    }
+  ],
+  "blueberry_healthy": [
+    {
+      "title": "Cornell Berry Diagnostic Tool: Blueberry",
+      "url": "https://blogs.cornell.edu/berrytool/blueberries/"
+    }
+  ],
+  "cherry_powdery_mildew": [
+    {
+      "title": "UC IPM: Cherry Powdery Mildew",
+      "url": "https://ipm.ucanr.edu/agriculture/cherry/powdery-mildew/"
+    }
+  ],
+  "cherry_healthy": [
+    {
+      "title": "UC IPM: Cherry Pest Management Guidelines",
+      "url": "https://ipm.ucanr.edu/agriculture/cherry/"
+    }
+  ],
+  "maize_gray_leaf_spot": [
+    {
+      "title": "Penn State Extension: Gray Leaf Spot of Corn",
+      "url": "https://extension.psu.edu/gray-leaf-spot-of-corn"
+    }
+  ],
+  "maize_common_rust": [
+    {
+      "title": "UMN Extension: Common Rust on Corn",
+      "url": "https://extension.umn.edu/corn-pest-management/common-rust-corn"
+    }
+  ],
+  "maize_northern_leaf_blight": [
+    {
+      "title": "Cornell Field Crops: Northern Corn Leaf Blight",
+      "url": "https://fieldcrops.cals.cornell.edu/corn/diseases-corn/northern-corn-leaf-blight/"
+    }
+  ],
+  "maize_healthy": [
+    {
+      "title": "UMN Extension: Corn Pest Management",
+      "url": "https://extension.umn.edu/crop-production/corn"
+    }
+  ],
+  "grape_black_rot": [
+    {
+      "title": "Cornell Grape IPM: Black Rot",
+      "url": "https://blogs.cornell.edu/grapes/ipm/diseases/black-rot/"
+    }
+  ],
+  "grape_esca": [
+    {
+      "title": "UC IPM: Grape Esca (Black Measles)",
+      "url": "https://ipm.ucanr.edu/agriculture/grape/esca-black-measles/"
+    }
+  ],
+  "grape_leaf_blight": [
+    {
+      "title": "UC IPM: Grape Pest Management Guidelines",
+      "url": "https://ipm.ucanr.edu/agriculture/grape/"
+    }
+  ],
+  "grape_healthy": [
+    {
+      "title": "UC IPM: Grape Pest Management Guidelines",
+      "url": "https://ipm.ucanr.edu/agriculture/grape/"
+    }
+  ],
+  "orange_citrus_greening": [
+    {
+      "title": "UF/IFAS Ask IFAS: Huanglongbing (Citrus Greening)",
+      "url": "https://edis.ifas.ufl.edu/topics/citrus-greening"
+    },
+    {
+      "title": "UC IPM: Huanglongbing (HLB)",
+      "url": "https://ipm.ucanr.edu/agriculture/citrus/huanglongbing/"
+    }
+  ],
+  "peach_bacterial_spot": [
+    {
+      "title": "Clemson HGIC: Peach Diseases (Bacterial Spot)",
+      "url": "https://hgic.clemson.edu/factsheet/peach-diseases/"
+    }
+  ],
+  "peach_healthy": [
+    {
+      "title": "Clemson HGIC: Peach Diseases",
+      "url": "https://hgic.clemson.edu/factsheet/peach-diseases/"
+    }
+  ],
+  "pepper_bacterial_spot": [
+    {
+      "title": "UC IPM: Peppers Bacterial Spot",
+      "url": "https://ipm.ucanr.edu/agriculture/peppers/bacterial-spot/"
+    },
+    {
+      "title": "UMN Extension: Bacterial Spot of Tomato and Pepper",
+      "url": "https://extension.umn.edu/disease-management/bacterial-spot-tomato-and-pepper"
+    }
+  ],
+  "pepper_healthy": [
+    {
+      "title": "UC IPM: Peppers Pest Management Guidelines",
+      "url": "https://ipm.ucanr.edu/agriculture/peppers/"
+    }
+  ],
+  "potato_early_blight": [
+    {
+      "title": "Cornell Vegetables: Potato Early Blight",
+      "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/potato-early-blight/"
+    }
+  ],
+  "potato_late_blight": [
+    {
+      "title": "UMN Extension: Late Blight of Potato",
+      "url": "https://extension.umn.edu/disease-management/late-blight-potato-and-tomato"
+    },
+    {
+      "title": "Cornell Vegetables: Late Blight",
+      "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/late-blight/"
+    }
+  ],
+  "potato_healthy": [
+    {
+      "title": "Cornell Vegetables: Potato Disease Management",
+      "url": "https://www.vegetables.cornell.edu/crops/potatoes/"
+    }
+  ],
+  "raspberry_healthy": [
+    {
+      "title": "Cornell Berry Diagnostic Tool: Raspberries",
+      "url": "https://blogs.cornell.edu/berrytool/raspberries/"
+    }
+  ],
+  "soybean_healthy": [
+    {
+      "title": "UMN Extension: Soybean Production",
+      "url": "https://extension.umn.edu/crop-production/soybean"
+    }
+  ],
+  "squash_powdery_mildew": [
+    {
+      "title": "Cornell Vegetables: Powdery Mildew of Cucurbits",
+      "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/powdery-mildew-of-cucurbits/"
+    }
+  ],
+  "strawberry_leaf_scorch": [
+    {
+      "title": "Cornell Berry Diagnostic Tool: Strawberry Leaf Scorch",
+      "url": "https://blogs.cornell.edu/berrytool/strawberries/leaves-with-spots-or-lesions/leaf-scorch/"
+    }
+  ],
+  "strawberry_healthy": [
+    {
+      "title": "UC IPM: Strawberry Pest Management Guidelines",
+      "url": "https://ipm.ucanr.edu/agriculture/strawberry/"
+    }
+  ],
   "general_safety": [
     {
       "title": "DPPQS India: Instructions for Safe Use of Pesticides",

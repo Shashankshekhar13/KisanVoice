@@ -45,12 +45,14 @@ export function analyzeCrop(
   sessionId: string | null,
   language: Lang,
   profileId?: string | null,
+  crop?: string | null,
 ) {
   const form = new FormData();
   form.append("file", file);
   form.append("language", language);
   if (sessionId) form.append("session_id", sessionId);
   if (profileId) form.append("profile_id", profileId);
+  if (crop) form.append("crop", crop);
   return safeFetch(`${BASE}/crop/analyze`, { method: "POST", body: form }).then((r) =>
     handle<CropAnalysis>(r),
   );

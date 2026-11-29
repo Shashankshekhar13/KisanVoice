@@ -26,11 +26,10 @@ STD = [0.229, 0.224, 0.225]
 IMG_SIZE = 224
 
 ROOT = Path(__file__).resolve().parents[1]  # backend/ml
-DATA = ROOT / "data" / "processed"
 ARTIFACTS = ROOT / "artifacts"
 
 
-def make_loaders(batch_size, workers):
+def make_loaders(data_dir: Path, batch_size: int, workers: int):
     train_tf = transforms.Compose([
         transforms.RandomResizedCrop(IMG_SIZE, scale=(0.7, 1.0)),
         transforms.RandomHorizontalFlip(),
@@ -44,8 +43,8 @@ def make_loaders(batch_size, workers):
         transforms.ToTensor(),
         transforms.Normalize(MEAN, STD),
     ])
-    train_ds = datasets.ImageFolder(DATA / "train", train_tf)
-    val_ds = datasets.ImageFolder(DATA / "val", eval_tf)
+    train_ds = datasets.ImageFolder(data_dir / "train", train_tf)
+    val_ds = datasets.ImageFolder(data_dir / "val", eval_tf)
     kw = dict(batch_size=batch_size, num_workers=workers, pin_memory=True,
               persistent_workers=workers > 0)
     return (
@@ -84,6 +83,8 @@ def run_epoch(model, loader, criterion, device, optimizer=None, scaler=None, max
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="processed", help="dataset folder under ml/data")
+    ap.add_argument("--name", default="efficientnet_b0_tomato", help="checkpoint and history base name")
     ap.add_argument("--epochs-head", type=int, default=3)
     ap.add_argument("--epochs-ft", type=int, default=10)
     ap.add_argument("--batch-size", type=int, default=32)
@@ -93,12 +94,13 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
+    data_dir = ROOT / "data" / args.data
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("Device:", device, torch.cuda.get_device_name(0) if device.type == "cuda" else "")
 
-    train_ds, train_loader, val_loader = make_loaders(args.batch_size, args.workers)
+    train_ds, train_loader, val_loader = make_loaders(data_dir, args.batch_size, args.workers)
     classes = train_ds.classes
     print("Classes:", classes)
 
@@ -110,7 +112,7 @@ def main():
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
 
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
-    ckpt_path = ARTIFACTS / "efficientnet_b0_tomato.pt"
+    ckpt_path = ARTIFACTS / f"{args.name}.pt"
     history, best_f1, best_epoch, bad = [], -1.0, 0, 0
     start = time.time()
 
@@ -164,7 +166,7 @@ def main():
     summary = {"best_epoch": best_epoch, "best_val_macro_f1": best_f1,
                "seconds": round(elapsed), "peak_gpu_gb": round(peak, 2),
                "class_weights": weights.tolist(), "history": history}
-    (ARTIFACTS / "training_history.json").write_text(json.dumps(summary, indent=2))
+    (ARTIFACTS / f"{args.name}_history.json").write_text(json.dumps(summary, indent=2))
     print(f"Done in {elapsed/60:.1f} min. Best epoch {best_epoch}, val macro-F1 {best_f1:.4f}, "
           f"peak GPU {peak:.2f} GB. Saved {ckpt_path}")
 

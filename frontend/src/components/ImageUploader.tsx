@@ -76,7 +76,7 @@ export default function ImageUploader({ lang, busy, onFile }: Props) {
         onClick={() => ref.current?.click()}
         aria-label={label}
         title={label}
-        className="inline-flex h-12 min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+        className="inline-flex h-12 min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#D4CEC0] bg-[#FAF8F3] px-3.5 text-sm font-semibold text-[#112218] transition-colors hover:bg-[#EFECE4] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />

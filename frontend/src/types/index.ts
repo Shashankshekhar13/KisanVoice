@@ -27,6 +27,7 @@ export interface Prediction {
 export interface CropAnalysis {
   session_id: string;
   scan_id?: string | null;
+  crop?: string | null;
   status: "confident" | "uncertain" | "unsupported_crop";
   top_predictions: Prediction[];
   reply: string;

@@ -3,7 +3,10 @@
 ## PlantVillage Dataset (Tomato Subset)
 
 - **Source URL**: https://github.com/spMohanty/PlantVillage-Dataset (also hosted on Hugging Face at https://huggingface.co/datasets/mohanty/PlantVillage)
-- **Subset Used**: `raw/color/Tomato*` (10 tomato leaf classes)
+- **Subset Used**:
+  - `main` branch: `raw/color/Tomato*` (10 tomato leaf classes)
+  - `multicrop` branch: all 38 folders under `raw/color` across 14 crops: Apple (4), Blueberry (1), Cherry (2), Corn/Maize (4), Grape (4), Orange (1), Peach (2), Bell Pepper (2), Potato (3), Raspberry (1), Soybean (1), Squash (1), Strawberry (2), Tomato (10).
+- **Note on Hindi Summaries**: Hindi summaries in the 28 new multi-crop knowledge base documents (`knowledge_base/documents/`) are machine-drafted and marked accordingly.
 - **License (as stated)**: `cc-by-sa-3.0` (stated in `README_HF.md`; no separate `LICENSE` file is present in the repository, and `README.md` states the repository is an open access repository)
 - **Authors**: Sharada Mohanty (`sharada.mohanty@epfl.ch`), Marcel Salathé (`Marcel.Salathe@epfl.ch`), Digital Epidemiology Lab, EPFL
 - **Date Downloaded**: 2026-11-28

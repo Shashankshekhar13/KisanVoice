@@ -30,8 +30,8 @@ interface Props {
 export default function WeatherCard({ lang, place, weather, unavailable }: Props) {
   if (unavailable) {
     return (
-      <div className="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-white/80">
-        <span className="font-semibold text-white">{place}</span> ·{" "}
+      <div className="rounded-2xl border border-[#DFDAD0] bg-white px-4 py-3 text-sm text-[#3F4E45]">
+        <span className="font-semibold text-[#112218]">{place}</span> ·{" "}
         {lang === "hi" ? "अभी मौसम उपलब्ध नहीं है" : "Weather unavailable right now"}
       </div>
     );
@@ -40,11 +40,11 @@ export default function WeatherCard({ lang, place, weather, unavailable }: Props
   if (!weather) return null;
 
   return (
-    <div className="rounded-2xl border border-white/15 bg-white/[0.04] p-4 backdrop-blur-sm space-y-3">
+    <div className="rounded-2xl border border-[#DFDAD0] bg-white p-4 shadow-2xs space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-bold text-white">{place}</p>
-          <p className="text-xs text-white/75">
+          <p className="text-sm font-bold text-[#112218]">{place}</p>
+          <p className="text-xs text-[#4F5D54]">
             {lang === "hi"
               ? "सामान्य जागरूकता, रोग का पूर्वानुमान नहीं"
               : "General awareness, not a disease forecast"}
@@ -52,12 +52,12 @@ export default function WeatherCard({ lang, place, weather, unavailable }: Props
         </div>
         <div className="flex items-center gap-2 font-mono text-sm">
           {weather.current.temperature_2m !== null && (
-            <span className="rounded-lg bg-white/10 px-2.5 py-1 font-bold text-emerald-300">
+            <span className="rounded-lg bg-[#EAF4EE] px-2.5 py-1 font-bold text-[#1B4332]">
               {Math.round(weather.current.temperature_2m)}°C
             </span>
           )}
           {weather.current.relative_humidity_2m !== null && (
-            <span className="rounded-lg bg-white/10 px-2.5 py-1 text-white/90">
+            <span className="rounded-lg bg-[#F3EFE6] px-2.5 py-1 text-[#112218]">
               RH {Math.round(weather.current.relative_humidity_2m)}%
             </span>
           )}
@@ -68,16 +68,16 @@ export default function WeatherCard({ lang, place, weather, unavailable }: Props
         {weather.daily.slice(0, 4).map((d) => (
           <div
             key={d.date}
-            className="rounded-xl border border-white/10 bg-black/25 px-2 py-2 text-center"
+            className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-2 py-2 text-center"
           >
-            <p className="font-mono text-xs text-white/75">{d.date.slice(5)}</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-white">
+            <p className="font-mono text-xs text-[#4F5D54]">{d.date.slice(5)}</p>
+            <p className="mt-1 font-mono text-sm font-semibold text-[#112218]">
               {d.temp_max !== null ? `${Math.round(d.temp_max)}°` : "--"}
-              <span className="text-white/70">
+              <span className="text-[#6B7A70]">
                 /{d.temp_min !== null ? `${Math.round(d.temp_min)}°` : "--"}
               </span>
             </p>
-            <p className="mt-0.5 font-mono text-xs text-emerald-300">
+            <p className="mt-0.5 font-mono text-xs font-medium text-[#2D6A4F]">
               {d.rain_chance !== null ? `${d.rain_chance}% rain` : ""}
             </p>
           </div>
@@ -89,7 +89,7 @@ export default function WeatherCard({ lang, place, weather, unavailable }: Props
           {weather.risks.map((code) => (
             <div
               key={code}
-              className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-sm leading-relaxed text-amber-200"
+              className="rounded-xl border border-[#F59E0B]/35 bg-[#FEF3C7] px-3 py-2 text-sm leading-relaxed text-[#78350F]"
             >
               {RISK_TEXT[lang][code]}
             </div>
@@ -102,7 +102,7 @@ export default function WeatherCard({ lang, place, weather, unavailable }: Props
           href="https://open-meteo.com/"
           target="_blank"
           rel="noreferrer"
-          className="text-xs text-white/75 underline hover:text-emerald-300"
+          className="text-xs text-[#4F5D54] underline hover:text-[#1B4332]"
         >
           Weather data by Open-Meteo ↗
         </a>
