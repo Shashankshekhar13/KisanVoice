@@ -22,7 +22,7 @@ KisanVoice lets you speak in Hindi or English, let the model auto-detect your cr
 
 Many farmers cannot easily describe a crop problem in writing, and the nearest agriculture expert can be far away. Waiting or guessing can mean lost yield or unnecessary spraying.
 
-## Our Solution
+## Solution
 
 KisanVoice lets a farmer speak in their own language (Hindi, Hinglish, or English), keep crop detection on **Auto** (or select a crop manually), and send a leaf photo. An **EfficientNet-B0** model suggests the most likely problems, a **Grad-CAM** heatmap shows where it looked, and practical guidance from linked university extension sources is read aloud in Hindi or English—alongside a dedicated **4-day local weather & scan history** page. It works with **no API keys**, and says **"Not sure"** instead of guessing when a photo is unclear.
 
