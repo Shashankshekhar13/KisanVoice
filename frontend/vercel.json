@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://kisanvoice-iic8.onrender.com/api/:path*"
+    }
+  ]
+}
