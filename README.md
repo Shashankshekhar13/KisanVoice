@@ -4,6 +4,8 @@
 
 **Bilingual (Hindi & English) Voice and Leaf-Vision Crop Advisor**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-kisan--voice--agke.vercel.app-1B4332?style=for-the-badge&logo=vercel&logoColor=BEF264)](https://kisan-voice-agke.vercel.app)
+
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
