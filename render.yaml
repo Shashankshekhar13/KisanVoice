@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: kisanvoice
+    runtime: docker
+    branch: multicrop
+    plan: free
+    healthCheckPath: /api/v1/health
