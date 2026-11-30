@@ -12,6 +12,8 @@ import torch
 from PIL import Image
 from torchvision import transforms
 
+torch.set_num_threads(1)
+
 from ml.inference.gradcam import GradCAM, overlay
 from ml.models.efficientnet import build_model
 

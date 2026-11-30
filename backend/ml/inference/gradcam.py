@@ -2,8 +2,15 @@
 import numpy as np
 import torch
 import torch.nn.functional as F
-from matplotlib import colormaps
 from PIL import Image
+
+
+def _jet_rgb(cam: np.ndarray) -> np.ndarray:
+    """Pure-NumPy jet colormap returning (H, W, 3) float32 in [0, 1]."""
+    r = np.clip(1.5 - np.abs(4.0 * cam - 3.0), 0.0, 1.0)
+    g = np.clip(1.5 - np.abs(4.0 * cam - 2.0), 0.0, 1.0)
+    b = np.clip(1.5 - np.abs(4.0 * cam - 1.0), 0.0, 1.0)
+    return np.stack([r, g, b], axis=-1).astype(np.float32)
 
 
 class GradCAM:
@@ -44,6 +51,6 @@ class GradCAM:
 def overlay(image: Image.Image, cam: np.ndarray, alpha: float = 0.45) -> Image.Image:
     """Blend a heatmap on top of the (already resized) RGB image."""
     img = np.asarray(image.convert("RGB").resize(cam.shape[::-1]), dtype=np.float32) / 255.0
-    heat = colormaps["jet"](cam)[..., :3].astype(np.float32)
+    heat = _jet_rgb(cam)
     blended = (1 - alpha) * img + alpha * heat
     return Image.fromarray((np.clip(blended, 0, 1) * 255).astype(np.uint8))
