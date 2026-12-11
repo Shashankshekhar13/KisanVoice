@@ -90,3 +90,118 @@ export interface ScanRecord {
   helpful: boolean | null;
   created_at: string;
 }
+
+/* ── KisanVoice v2.0 Express API Types ── */
+
+export interface ApiEnvelope<T> {
+  success: boolean;
+  message: string;
+  data: T | null;
+  error: {
+    code: string;
+    details?: { field: string; message: string }[];
+  } | null;
+}
+
+export interface FarmerUser {
+  id: string;
+  fullName: string;
+  email: string;
+  preferredLanguage: Lang;
+  village: string | null;
+  district: string | null;
+  state: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthPayload {
+  user: FarmerUser;
+  token: string;
+  expiresAt: string;
+}
+
+export type CropSeason = "kharif" | "rabi" | "zaid" | "perennial";
+export type CropCycleStatus = "planned" | "active" | "completed" | "failed";
+export type SoilType =
+  | "alluvial"
+  | "black"
+  | "red"
+  | "laterite"
+  | "sandy"
+  | "loamy"
+  | "other";
+export type IrrigationType =
+  | "rainfed"
+  | "drip"
+  | "sprinkler"
+  | "canal"
+  | "borewell"
+  | "other";
+
+export interface CropCatalogItem {
+  _id: string;
+  cropId: string;
+  name: { en: string; hi: string };
+  aliases: string[];
+  category: string;
+  seasons: CropSeason[];
+  aiSupported: boolean;
+  modelIdentifier: string | null;
+}
+
+export interface FarmRecord {
+  _id: string;
+  userId: string;
+  name: string;
+  location: {
+    place: string;
+    district?: string;
+    state?: string;
+    latitude?: number;
+    longitude?: number;
+  };
+  totalAreaAcres?: number;
+  soilType?: SoilType;
+  irrigationType?: IrrigationType;
+  notes?: string;
+  isArchived: boolean;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlotRecord {
+  _id: string;
+  userId: string;
+  farmId: string;
+  name: string;
+  areaAcres?: number;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CropCycleRecord {
+  _id: string;
+  userId: string;
+  farmId: string;
+  plotId: string;
+  cropId: string;
+  cropName: { en: string; hi: string };
+  variety?: string;
+  season?: CropSeason;
+  sowingDate: string;
+  expectedHarvestDate?: string;
+  actualHarvestDate?: string;
+  status: CropCycleStatus;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FarmHistoryData {
+  farm: FarmRecord;
+  plots: PlotRecord[];
+  cycles: CropCycleRecord[];
+}

@@ -41,6 +41,15 @@ KisanVoice lets a farmer speak in their own language (Hindi, Hinglish, or Englis
 ### Voice & Leaf Assistant (with Auto-Detect Crop)
 ![KisanVoice Assistant UI](docs/screenshots/assistant-ui.jpg)
 
+### My Farms — Farm List & Archive (v2.0)
+![KisanVoice My Farms List](docs/screenshots/my-farms-list.jpg)
+
+### My Farms — Active Crop Cycle & AI Screening Badge (v2.0)
+![KisanVoice Active Crop Cycle](docs/screenshots/my-farms-active-cycle.jpg)
+
+### My Farms — Completed Season History (v2.0)
+![KisanVoice Completed History](docs/screenshots/my-farms-completed-history.jpg)
+
 ---
 
 ## Key Features
@@ -190,4 +199,30 @@ npm run lint
 
 - See [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) for dataset and agricultural extension references.
 - See [docs/ML_PIPELINE.md](docs/ML_PIPELINE.md) for model training and evaluation details.
+- See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API.md](docs/API.md), and [docs/TESTING.md](docs/TESTING.md) for the KisanVoice v2.0 Express + MongoDB backend.
 - KisanVoice provides decision-support guidance only. Always verify with your local agriculture officer or Krishi Vigyan Kendra (KVK) before applying treatments (India Kisan Helpline: `1800-180-1551`).
+
+---
+
+## KisanVoice v2.0 Farm Management Server (`server/`)
+
+A new **Node.js + Express + TypeScript + MongoDB (Mongoose)** server powers farmer authentication (JWT + `bcryptjs` + token revocation), the master crop catalog (`9` AI leaf-screening crops + `wheat` record-only), multiple farms (with archival), plots, and multi-season crop cycles.
+
+```bash
+cd server
+cp .env.example .env   # set MONGO_URI and JWT_SECRET (min 32 chars)
+npm install
+npm run seed           # idempotent crop catalog seed
+npm run dev            # starts on http://localhost:5000
+```
+
+Run server checks and automated tests (`Vitest` + `Supertest` + `mongodb-memory-server`):
+
+```bash
+cd server
+npm run typecheck
+npm run build
+npm test
+```
+
+During local development, Vite proxies `/api/v1/auth`, `/api/v1/crops`, `/api/v1/farms`, `/api/v1/plots`, and `/api/v1/cycles` to `http://localhost:5000`, while keeping assistant, leaf screening, and weather routes on FastAPI (`http://localhost:8000`).

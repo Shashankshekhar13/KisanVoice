@@ -162,11 +162,13 @@ export default function Home({
   onChangeLang,
   onStart,
   onWeather,
+  onFarms,
 }: {
   lang: Lang;
   onChangeLang: (l: Lang) => void;
   onStart: () => void;
   onWeather: () => void;
+  onFarms?: () => void;
 }) {
   const t = COPY[lang];
 
@@ -218,6 +220,15 @@ export default function Home({
             >
               {lang === "hi" ? "मौसम" : "Weather"}
             </button>
+            {onFarms && (
+              <button
+                type="button"
+                onClick={onFarms}
+                className="cursor-pointer transition-colors hover:text-[#BEF264]"
+              >
+                {lang === "hi" ? "मेरे खेत" : "My Farms"}
+              </button>
+            )}
             <a
               href="tel:18001801551"
               className="inline-flex items-center gap-1.5 font-mono text-xs text-[#BEF264] hover:underline"
@@ -227,6 +238,15 @@ export default function Home({
           </nav>
 
           <div className="flex items-center gap-2.5">
+            {onFarms && (
+              <button
+                type="button"
+                onClick={onFarms}
+                className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 md:hidden"
+              >
+                {lang === "hi" ? "मेरे खेत" : "My Farms"}
+              </button>
+            )}
             <LanguageSelector value={lang} onChange={onChangeLang} />
             <button
               type="button"

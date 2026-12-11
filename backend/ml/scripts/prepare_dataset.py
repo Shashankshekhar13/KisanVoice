@@ -1,8 +1,3 @@
-"""Prepare a leakage-aware train/val/test split for tomato classes.
-
-Near-duplicate images (same leaf photographed/augmented) are grouped with a
-perceptual hash and each group is placed entirely in ONE split.
-"""
 import argparse
 import json
 import random

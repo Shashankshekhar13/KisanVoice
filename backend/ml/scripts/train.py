@@ -1,11 +1,3 @@
-"""Two-stage transfer learning for EfficientNet-B0 on tomato classes.
-
-Stage 1: train only the new classifier head.
-Stage 2: fine-tune the whole network with a lower learning rate.
-Best checkpoint is chosen on VALIDATION macro-F1. The test set is not used here.
-
-Run from the backend/ folder:  python -m ml.scripts.train
-"""
 import argparse
 import json
 import time

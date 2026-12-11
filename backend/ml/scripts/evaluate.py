@@ -1,8 +1,4 @@
-"""One-time evaluation on the untouched test split.
 
-Run from backend/:  python -m ml.scripts.evaluate
-Refuses to run twice unless --force is passed, so the test set stays honest.
-"""
 import argparse
 import json
 from pathlib import Path
