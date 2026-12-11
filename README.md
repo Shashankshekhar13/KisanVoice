@@ -101,24 +101,45 @@ KisanVoice lets a farmer speak in their own language (Hindi, Hinglish, or Englis
 
 ```text
 KisanVoice/
-├── backend/
+├── frontend/
+│   ├── public/               # Static images and icons
+│   ├── src/
+│   │   ├── components/       # Assistant UI, Grad-CAM viewer, Weather card, etc.
+│   │   ├── data/             # Supported crop definitions (EN + HI)
+│   │   ├── hooks/            # Speech recognition and profile hooks
+│   │   ├── pages/            # Home, Assistant, Weather, and My Farms pages
+│   │   ├── services/         # FastAPI client (api.ts), Express client (farmApi.ts), TTS
+│   │   └── types/            # Shared TypeScript interfaces
+│   └── vite.config.ts        # Proxies v2 farm/auth routes to :5000, AI/weather to :8000
+├── server/                   # v2.0 Node.js + Express + TypeScript + MongoDB backend
+│   ├── src/
+│   │   ├── config/           # Env validation (Zod) and Mongoose DB connection
+│   │   ├── middleware/       # JWT auth, validation, rate limiting, error handling
+│   │   ├── models/           # User, RevokedToken, Crop, Farm, Plot, CropCycle
+│   │   ├── routes/           # Health, auth, crops, farms, plots, and cycles APIs
+│   │   ├── seeds/            # Idempotent crop catalog seeder (npm run seed)
+│   │   ├── utils/            # Consistent API response helpers and JWT utilities
+│   │   ├── validators/       # Zod request schemas
+│   │   ├── app.ts            # Express app setup
+│   │   └── server.ts         # DB connect, listener, and graceful shutdown
+│   └── tests/                # Vitest + Supertest + mongodb-memory-server tests
+├── backend/                  # FastAPI AI microservice & ML pipeline
 │   ├── app/                  # FastAPI routes, schemas, config, and services
 │   ├── ml/
 │   │   ├── artifacts/        # Trained EfficientNet-B0 checkpoint & evaluation metrics
 │   │   ├── inference/        # Predictor and Grad-CAM implementation
 │   │   └── scripts/          # Dataset preparation, training, and evaluation scripts
 │   └── requirements.txt
-├── frontend/
-│   ├── public/               # Static images and icons
-│   └── src/
-│       ├── components/       # Assistant UI, Grad-CAM viewer, Weather card, etc.
-│       ├── data/             # Supported crop definitions (EN + HI)
-│       ├── hooks/            # Speech recognition and profile hooks
-│       ├── pages/            # Home, Assistant, and Weather pages
-│       └── services/         # API client and browser TTS helpers
 ├── knowledge_base/           # Structured disease guidance (EN + HI) & source metadata
-├── docs/                     # DATA_SOURCES.md, ML_PIPELINE.md, and screenshots
-├── tests/                    # Backend API, vision, knowledge, profile, and weather tests
+├── docs/
+│   ├── screenshots/          # Landing, Assistant, and My Farms screenshots
+│   ├── ARCHITECTURE.md       # KisanVoice v2.0 architecture overview
+│   ├── API.md                # Express REST API reference
+│   ├── TESTING.md            # Testing guide and commands
+│   ├── CODE0_USAGE.md        # Code0 development log
+│   ├── DATA_SOURCES.md       # Dataset and agricultural extension references
+│   └── ML_PIPELINE.md        # Model training and evaluation details
+├── tests/                    # Python AI microservice pytest suite
 ├── .env.example
 └── README.md
 ```
